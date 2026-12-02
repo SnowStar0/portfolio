@@ -282,10 +282,11 @@
           "label": "CCVR 国赛三等奖《逃出生天》完整一镜到底通关视频（20 分 04 秒）",
           "src_dur": 1204.3,
           "out_dur": 1204.3,
-          "size_mb": 43.67,
+          "size_mb": 48.06,
           "wh": "852x540",
-          "video": "media/videos/p10_full.mp4",
-          "poster": "media/posters/p10_full.jpg?v=0745ac09"
+          "video": "media/videos/p10_full/index.m3u8",
+          "poster": "media/posters/p10_full.jpg?v=0745ac09",
+          "format": "hls"
         }
       ],
       "shots": [
@@ -361,10 +362,11 @@
           "label": "《云栖雅居》全屋漫游与 AI 导览完整实机（16 分 28 秒）",
           "src_dur": 988.0,
           "out_dur": 988.1,
-          "size_mb": 33.22,
+          "size_mb": 36.64,
           "wh": "864x540",
-          "video": "media/videos/p01_full.mp4",
-          "poster": "media/posters/p01_full.jpg?v=4071e8c0"
+          "video": "media/videos/p01_full/index.m3u8",
+          "poster": "media/posters/p01_full.jpg?v=4071e8c0",
+          "format": "hls"
         }
       ],
       "shots": [

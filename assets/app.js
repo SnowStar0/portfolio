@@ -10,6 +10,7 @@
     currentCode: null,
     lbShots: [],
     lbIdx: 0,
+    hls: null,
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -264,7 +265,50 @@
       .join("");
   }
 
+  function destroyHls() {
+    if (state.hls) {
+      try {
+        state.hls.destroy();
+      } catch {}
+      state.hls = null;
+    }
+  }
+
+  function attachVideoSource(videoEl, srcUrl, autoPlay = false) {
+    destroyHls();
+    if (!videoEl || !srcUrl) return;
+    const isHls = /\.m3u8(\?|$)/i.test(srcUrl);
+    if (isHls) {
+      if (window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls({
+          startPosition: -1,
+          maxBufferLength: 30,
+          maxMaxBufferLength: 60,
+        });
+        state.hls = hls;
+        hls.loadSource(srcUrl);
+        hls.attachMedia(videoEl);
+        if (autoPlay) {
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            videoEl.play().catch(() => {});
+          });
+        }
+        return;
+      }
+      if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        videoEl.src = srcUrl;
+        videoEl.load();
+        if (autoPlay) videoEl.play().catch(() => {});
+        return;
+      }
+    }
+    videoEl.src = srcUrl;
+    videoEl.load();
+    if (autoPlay) videoEl.play().catch(() => {});
+  }
+
   function stopModalVideo() {
+    destroyHls();
     const v = document.getElementById("modal-video");
     if (v) {
       v.pause();
@@ -304,7 +348,7 @@
 
       stage.innerHTML = `
         <div class="video-shell">
-          <video id="modal-video" controls playsinline preload="metadata" poster="${esc(first.poster)}" src="${esc(first.video)}"></video>
+          <video id="modal-video" controls playsinline preload="metadata" poster="${esc(first.poster)}"></video>
           <div class="video-caption-bar">
             <span id="video-caption-text">▶ ${esc(first.label)}</span>
             <span id="video-meta-text">完整实机 · ${fmtDur(first.out_dur)} · ${esc(first.wh)} · ${first.size_mb} MB</span>
@@ -312,6 +356,8 @@
         </div>
         ${clipTabs}
         ${shotsGallery}`;
+
+      attachVideoSource($("#modal-video"), first.video, false);
 
       if (p.videos.length > 1) {
         $("#clip-tabs").addEventListener("click", (e) => {
@@ -322,9 +368,7 @@
           const vid = $("#modal-video");
           vid.pause();
           vid.poster = clip.poster;
-          vid.src = clip.video;
-          vid.load();
-          vid.play().catch(() => {});
+          attachVideoSource(vid, clip.video, true);
           $("#video-caption-text").textContent = `▶ ${clip.label}`;
           $("#video-meta-text").textContent = `完整实机 · ${fmtDur(clip.out_dur)} · ${clip.wh} · ${clip.size_mb} MB`;
           document.querySelectorAll(".clip-tab").forEach((b) => b.classList.toggle("active", b === btn));
