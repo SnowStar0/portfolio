@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02",
+  "generated_at": "2026-12-04",
   "profile": {
     "name": "郭永发",
     "school": "浙江广厦建设职业技术大学",
@@ -8,24 +8,24 @@
     "email": "snowstar00@outlook.com",
     "blog": "https://blog.snowstar.top",
     "github": "https://github.com/SnowStar0",
-    "bio": "虚拟现实技术本科在读（2027 届，可月内到岗杭州实习），主攻 Unity（2D/3D）客户端与互动开发，作为核心成员获 CCVR 2024 全国总决赛三等奖（《逃出生天》），独立交付移动端天文科普合集《掌上太阳系》、多款 VR/虚拟仿真、数字孪生、Shader 动效、UE5 实时场景与 3D 资产作品，并熟练协同 Codex 等 AI 工具落地 60+ FPS 毕业设计《云栖雅居》。本页完整收录 40 个实训与实战作品，有视频作品均提供完整实机演示，点击任意卡片即可在线查看。"
+    "bio": "虚拟现实技术本科在读（2027 届，可月内到岗杭州实习），专注 Unity（2D/3D）游戏开发、游戏策划原型与 AI 协作落地。作为核心策划与开发获 CCVR 2024 全国总决赛三等奖（《逃出生天》），独立产出《趋光者》完整商业策划案与 Unity 2D 双关卡可玩原型，并驱动 Codex 落地 60+ FPS 毕业设计《云栖雅居》（通过 26 项功能测试与 40 题防幻觉问答验收）。本页完整收录 40 个实训与实战作品，有视频作品均提供完整实机演示，点击任意卡片即可在线查看。"
   },
   "featured_codes": [
     "P10",
+    "P11",
     "P01",
     "P12",
     "P02",
-    "P11",
     "P03"
   ],
   "categories": [
+    "游戏开发与互动体验",
+    "产品策划与方案设计",
+    "AI 应用、数据量化与网络工程",
     "VR/XR 与沉浸式仿真",
     "数字孪生与行业虚拟仿真",
-    "游戏开发与互动体验",
     "图形渲染、Shader 与动效",
-    "3D 美术、PBR 与实景重建",
-    "AI 应用、数据量化与网络工程",
-    "产品策划与方案设计"
+    "3D 美术、PBR 与实景重建"
   ],
   "awards": [
     {
@@ -43,133 +43,59 @@
   ],
   "skills": [
     {
-      "domain": "Unity 引擎与 C# 客户端开发",
-      "desc": "本人最核心强项：Unity 2022.3 / 2019.4、C# 交互与背包/状态机、UGUI、镜头运镜与多端打包",
+      "domain": "Unity 引擎开发与多端交互",
+      "desc": "本人核心强项：Unity 2022.3 / 2019.4、3D/2D 交互与背包/状态流程、UGUI、镜头运镜与多端打包验证",
       "items": [
         {
-          "name": "Unity 3D / 2D 引擎开发（2019.4 ~ 2022.3 LTS / URP & Built-in）",
+          "name": "Unity 3D / 2D 引擎应用（2019.4 ~ 2022.3 LTS / URP & Built-in）",
           "level": "熟练"
         },
         {
-          "name": "C# 物品互动、背包系统、机关流程、UGUI 与虚拟仿真状态控制",
+          "name": "物品互动、背包流程、机关解谜、UGUI 界面与状态控制落地",
           "level": "熟练"
         },
         {
-          "name": "摄像机镜头运镜（DOTween / 视角切换 / 巡航）与场景氛围灯光",
+          "name": "摄像机镜头运镜（DOTween / 视角切换 / 巡航）与场景搭建",
           "level": "熟练"
         },
         {
-          "name": "Windows 与 Android（APK）多端打包与运行验收",
+          "name": "Windows 与 Android（APK）打包、真机联调与全流程跑测验收",
           "level": "熟练"
         },
         {
-          "name": "Unity 2D 关卡搭建、平台物理与弹道战斗原型",
+          "name": "Unity 2D Tilemap 关卡白盒、平台跳跃与弹道战斗原型",
           "level": "掌握"
         }
       ]
     },
     {
-      "domain": "VR / AR / XR 插件交互开发（基于 Unity）",
-      "desc": "以 Unity 引擎开发为核心，熟练通过官方插件快速实现手柄射线交互、传送与多端打包",
+      "domain": "游戏策划、文档编写与功能测试验收",
+      "desc": "CCVR 国赛三等奖全案策划、《趋光者》完整商业文档链、竞品拆解及系统化功能/问答评测",
       "items": [
         {
-          "name": "WaveVR 官方插件接入、手柄射线交互、空间 UI 与 APK 打包",
+          "name": "游戏核心循环、多区域解谜关卡动线与双结局流程策划",
           "level": "熟练"
         },
         {
-          "name": "PICO XR（PICO 4 Enterprise）插件接入与双手柄射线解谜交互",
-          "level": "掌握"
-        },
-        {
-          "name": "EasyAR 插件接入（PC 图像卡片识别与 Android 空间追踪打包）",
-          "level": "掌握"
-        },
-        {
-          "name": "720° 实景全景拍摄、PTGui 拼接、PS 补地与 720yun 线上发布",
-          "level": "熟悉"
-        }
-      ]
-    },
-    {
-      "domain": "数字孪生、3D GIS 与虚拟仿真",
-      "desc": "Cesium 倾斜摄影、BI 数据大屏、行业三模式仿真与动态车流光照交互",
-      "items": [
-        {
-          "name": "Cesium for Unity 3D GIS 数字地球与 3D Tiles 城市漫游",
-          "level": "掌握"
-        },
-        {
-          "name": "数字孪生 BI 数据看板、动态图表联动与异常输入校验",
+          "name": "全套项目立项文档（游戏说明书、需求思维导图、市场调研、WBS 报价排期）",
           "level": "熟练"
         },
         {
-          "name": "多机位瞬切、动态天空盒光照调节、4 路监控墙与路网车流仿真",
-          "level": "熟练"
-        },
-        {
-          "name": "行业虚拟仿真全流程（学习/实操/考核/多场景切换）",
-          "level": "熟练"
-        }
-      ]
-    },
-    {
-      "domain": "图形渲染、Shader 编程与动画特效",
-      "desc": "Amplify Shader Editor 节点材质、基础 ShaderLab、Timeline 剧情演出与粒子特效",
-      "items": [
-        {
-          "name": "Amplify Shader Editor 节点材质与基础 ShaderLab（描边/扰动/噪声溶解/双层液体/视差）",
+          "name": "功能测试用例设计、全流程边界排错与大模型 40 题防幻觉验收",
           "level": "掌握"
         },
         {
-          "name": "Unity Timeline 多轨剧情过场演出与多机位字幕编排",
+          "name": "竞品功能拆解与标准化模块矩阵（教育 VR 8 模块 / 12 张高保真 UI 原型）",
           "level": "掌握"
-        },
-        {
-          "name": "ParticleSystem 粒子特效（打铁花火花/化学白烟/雨滴子发射涟漪/能量螺旋）",
-          "level": "掌握"
-        },
-        {
-          "name": "Animator 状态机、3D 骨骼关键帧与 2D 部件/帧动画",
-          "level": "掌握"
-        }
-      ]
-    },
-    {
-      "domain": "3D 建模、PBR 材质与实景扫描重建",
-      "desc": "Maya 硬表面/国风建模、Substance Painter 4K 贴图、ZBrush 雕刻与 RealityCapture 摄影测量",
-      "items": [
-        {
-          "name": "Autodesk Maya 2024 低高模制作、UV 展开与烘焙配对",
-          "level": "熟练"
-        },
-        {
-          "name": "Substance 3D Painter（9.0 / 11.0）4K PBR 纹理绘制与 Iray 渲染",
-          "level": "熟练"
-        },
-        {
-          "name": "RealityCapture 实景摄影测量重建与 8K UDIM 贴图导出",
-          "level": "掌握"
-        },
-        {
-          "name": "ZBrush 风格化与 Q 版动漫角色数字雕刻与 PolyPaint 上色",
-          "level": "熟悉"
-        },
-        {
-          "name": "Unreal Engine 5 实时场景搭建（高度图地形、自动材质、体积云、植被与水体灯光）",
-          "level": "掌握"
-        },
-        {
-          "name": "Unity PBR 材质整合、光照布局与场景性能优化",
-          "level": "熟练"
         }
       ]
     },
     {
       "domain": "AI 协作工程与多模态工具链",
-      "desc": "熟练驱动 Codex 等 AI Agent 交付完整项目、大模型应用防幻觉方案及本地开源 AI 工具部署",
+      "desc": "熟练驱动 Codex 等 AI Agent 交付完整项目、大模型防幻觉评测及本地开源 AI 工具部署",
       "items": [
         {
-          "name": "AI Coding Agent 协作（Codex 拆解任务、审查修改、实机验证并交付完整 Unity 产品）",
+          "name": "AI Coding Agent 协作（Codex 拆解任务、审查修改、实机排错交付完整 Unity 项目）",
           "level": "熟练"
         },
         {
@@ -177,51 +103,77 @@
           "level": "掌握"
         },
         {
-          "name": "开源 AI 多端机器人本地部署、排坑与借助 AI 持续迭代扩展功能",
+          "name": "开源 AI 多端机器人本地部署排坑、SillyTavern 配置与 AI 协作迭代扩展",
           "level": "掌握"
         },
         {
-          "name": "多模态 AIGC 工具本地部署与上手使用",
+          "name": "多模态 AIGC 工具本地部署与上手使用（SD / ComfyUI / 即梦 / RVC）",
           "level": "熟悉"
         }
       ]
     },
     {
-      "domain": "Web 建站、工具链与网络基础",
-      "desc": "Astro/Svelte 独立建站、本地服务部署排坑、AI 辅助脚本及课堂网络基础",
+      "domain": "VR / AR / XR 插件交互与数字孪生",
+      "desc": "基于 Unity 官方插件快速完成手柄射线交互、空间传送、Cesium 3D GIS 与 BI 数据大屏",
       "items": [
         {
-          "name": "Astro + Svelte + Cloudflare Pages 个人技术博客搭建与维护",
+          "name": "WaveVR / PICO XR 官方插件接入、手柄射线交互、空间 UI 与 APK 打包",
+          "level": "熟练"
+        },
+        {
+          "name": "EasyAR 图像识别与 Android 空间追踪打包",
           "level": "掌握"
         },
         {
-          "name": "AI 协作落地个人实用数据/报告工具（Python + SQLite + HTML 日报）",
+          "name": "数字孪生 BI 数据看板、4 路监控墙、动态光照与 Cesium 3D Tiles 漫游",
+          "level": "掌握"
+        },
+        {
+          "name": "行业虚拟仿真学习/实操/考核三模式流程闭环",
+          "level": "熟练"
+        }
+      ]
+    },
+    {
+      "domain": "引擎动效、基础 Shader 与 3D 管线协同",
+      "desc": "了解动效配置、基础着色器与 3D 资产导入流程，能顺畅对接美术与程序需求（非纯美术/特效岗定位）",
+      "items": [
+        {
+          "name": "Unity Timeline 多轨剧情过场编排与 Animator 动画状态机配置",
           "level": "熟悉"
+        },
+        {
+          "name": "ParticleSystem 基础粒子配置与 Amplify Shader Editor 节点实训",
+          "level": "了解"
+        },
+        {
+          "name": "Unreal Engine 5 基础场景搭建、地形材质与灯光渲染实训",
+          "level": "了解"
+        },
+        {
+          "name": "Maya / Substance Painter / RealityCapture 课程资产制作与引擎导入规范",
+          "level": "了解"
+        }
+      ]
+    },
+    {
+      "domain": "Web 建站、工具链与办公视听基础",
+      "desc": "Astro/Svelte 个人技术博客运维、AI 辅助数据工具、Git 版本管理及 PR/PS 基础",
+      "items": [
+        {
+          "name": "Astro + Svelte + Cloudflare Pages 个人技术博客搭建与维护（blog.snowstar.top）",
+          "level": "掌握"
         },
         {
           "name": "本地开源服务部署排坑与 Git 版本管理",
           "level": "掌握"
-        }
-      ]
-    },
-    {
-      "domain": "产品策划、文档与通用办公/视听工具",
-      "desc": "游戏/仿真策划、教育 VR 竞品矩阵、商业交付文档及通用办公/PS/PR 后期基础",
-      "items": [
-        {
-          "name": "游戏与 VR/AR 仿真立项策划（项目规划、流程、解谜与数值设计）",
-          "level": "熟练"
         },
         {
-          "name": "教育类 VR 产品竞品拆解与标准化 8 模块功能矩阵",
-          "level": "掌握"
+          "name": "AI 协作落地实用数据/日报小工具（Python + SQLite + HTML）",
+          "level": "熟悉"
         },
         {
-          "name": "商业项目交付文档链（需求分析、市场调研、WBS 报价表、交付合同）",
-          "level": "掌握"
-        },
-        {
-          "name": "通用办公与视听后期基础",
+          "name": "通用办公文档与 PR / PS 视听后期基础",
           "level": "熟悉"
         }
       ]
