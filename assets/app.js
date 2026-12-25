@@ -6,8 +6,10 @@
     category: "全部",
     media: "all",
     query: "",
+    expandedAll: false,
     filtered: [],
     currentCode: null,
+    currentSampleId: null,
     lbShots: [],
     lbIdx: 0,
     hls: null,
@@ -138,7 +140,7 @@
     const stats = [
       { val: `${data.projects.length}`, lbl: "完整归档项目" },
       { val: `${nVid}`, lbl: `含实机视频 (${nClips}段)` },
-      { val: `${nVid + nImg}`, lbl: "视频 / 高清图集" },
+      { val: "100+", lbl: "多平台游戏阅历" },
       { val: "CCVR", lbl: "全国总决赛三等奖" },
     ];
     $("#hero-stats").innerHTML = stats
@@ -155,6 +157,168 @@
     const byCode = Object.fromEntries(data.projects.map((p) => [p.code, p]));
     const list = data.featured_codes.map((c) => byCode[c]).filter(Boolean);
     $("#featured-grid").innerHTML = list.map(renderCard).join("");
+  }
+
+  function renderGamerWall(data) {
+    const gp = data.gamer_profile;
+    if (!gp) return;
+    $("#gamer-summary").textContent = `${gp.headline} · ${gp.summary}`;
+    $("#gamer-metrics").innerHTML = (gp.metrics || [])
+      .map((m) => `
+        <div class="gamer-metric-tile">
+          <div class="gamer-metric-val">${esc(m.value)}</div>
+          <div class="gamer-metric-lbl">${esc(m.label)}</div>
+        </div>`)
+      .join("");
+
+    $("#gamer-grid").innerHTML = (gp.groups || [])
+      .map((g) => {
+        const bodyHtml = g.games
+          ? `<div class="gamer-game-list">
+              ${g.games.map((it) => `
+                <div class="gamer-game-chip">
+                  <span class="gamer-game-name">${esc(it.name)}</span>
+                  <span class="gamer-game-meta">${esc(it.meta)}</span>
+                </div>`).join("")}
+            </div>`
+          : `<ul class="gamer-points">
+              ${(g.points || []).map((pt) => `<li>${esc(pt)}</li>`).join("")}
+            </ul>`;
+        return `
+          <article class="gamer-card">
+            <div class="gamer-card-head">
+              <div class="gamer-title-wrap">
+                <span class="gamer-icon" aria-hidden="true">${esc(g.icon)}</span>
+                <h3 class="gamer-title">${esc(g.title)}</h3>
+              </div>
+              <span class="pill pill-accent">${esc(g.badge)}</span>
+            </div>
+            ${bodyHtml}
+            <p class="gamer-insight">${esc(g.insight)}</p>
+          </article>`;
+      })
+      .join("");
+  }
+
+  function renderSamples(data) {
+    const list = data.sample_docs || [];
+    if (!list.length) return;
+    $("#samples-grid").innerHTML = list
+      .map((s) => `
+        <article class="sample-card" data-sample-id="${esc(s.id)}" tabindex="0" role="button" aria-label="在线阅读样张 ${esc(s.title)}">
+          <div class="sample-card-top">
+            <span class="code-tag">${esc(s.kind)}</span>
+            <span class="sample-audience">${esc(s.audience)}</span>
+          </div>
+          <h3 class="sample-title">${esc(s.title)}</h3>
+          <p class="sample-summary">${esc(s.summary)}</p>
+          <div class="p-tags">
+            ${(s.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
+          </div>
+          <div class="sample-foot">
+            <span class="sample-meta-hint">支持在线直览与复制直达链接</span>
+            <span class="sample-cta">点击在线阅读 →</span>
+          </div>
+        </article>`)
+      .join("");
+  }
+
+  function openSample(id, updateHash = true) {
+    const s = (state.data.sample_docs || []).find((x) => x.id === id);
+    if (!s) return;
+
+    closeModal();
+    state.currentSampleId = id;
+
+    $("#sample-modal-kind").textContent = s.kind;
+    $("#sample-modal-audience").textContent = s.audience;
+    $("#sample-modal-title").textContent = s.title;
+    $("#sample-modal-subtitle").textContent = s.subtitle || "";
+    $("#sample-modal-tags").innerHTML = (s.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+
+    const parts = [];
+    if (s.highlights && s.highlights.length) {
+      parts.push(`
+        <div class="info-card sample-highlights-card">
+          <h4>样张说明与阅读重点</h4>
+          <ul class="clean-list clean-list-accent">
+            ${s.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+          </ul>
+        </div>`);
+    }
+
+    if (s.table_headers && s.table_rows) {
+      parts.push(`
+        <div class="sample-table-wrap">
+          <table class="qa-table">
+            <thead>
+              <tr>${s.table_headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${s.table_rows.map((row) => `
+                <tr>${row.map((cell, ci) => `<td class="${ci === 0 ? "qa-id-cell" : ci === 1 ? "qa-mod-cell" : ""}">${esc(cell)}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`);
+    }
+
+    if (s.sections && s.sections.length) {
+      parts.push(
+        s.sections
+          .map((sec) => `
+            <div class="design-section">
+              <div class="design-section-head">
+                <h4>${esc(sec.heading)}</h4>
+                ${sec.badge ? `<span class="pill pill-gold">${esc(sec.badge)}</span>` : ""}
+              </div>
+              <div class="design-blocks">
+                ${(sec.blocks || []).map((b) => `
+                  <div class="design-block">
+                    <div class="design-block-label">${esc(b.label)}</div>
+                    <p class="prose">${esc(b.text)}</p>
+                  </div>`).join("")}
+              </div>
+            </div>`)
+          .join("")
+      );
+    }
+
+    if (s.related_projects && s.related_projects.length) {
+      const byCode = Object.fromEntries(state.data.projects.map((p) => [p.code, p]));
+      const btns = s.related_projects
+        .map((code) => byCode[code])
+        .filter(Boolean)
+        .map((p) => `<button type="button" class="btn btn-sm btn-outline" data-open-project="${esc(p.code)}">🎬 查看 ${esc(p.code)} ${esc(p.name.split("（")[0])} 实机 →</button>`)
+        .join("");
+      if (btns) {
+        parts.push(`
+          <div class="sample-related">
+            <div class="sample-related-title">关联实机项目直达</div>
+            <div class="sample-related-btns">${btns}</div>
+          </div>`);
+      }
+    }
+
+    $("#sample-modal-content").innerHTML = parts.join("");
+    $("#sample-modal-body").scrollTop = 0;
+    $("#sample-modal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+
+    if (updateHash) {
+      history.replaceState(null, "", `#${id}`);
+    }
+  }
+
+  function closeSample() {
+    if ($("#sample-modal").classList.contains("hidden")) return;
+    $("#sample-modal").classList.add("hidden");
+    if ($("#project-modal").classList.contains("hidden")) {
+      document.body.classList.remove("modal-open");
+    }
+    state.currentSampleId = null;
+    if (location.hash && /^#sample-[a-z0-9-]+$/i.test(location.hash)) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
   }
 
   function renderFilters(data) {
@@ -205,10 +369,19 @@
       state.category = "全部";
       state.media = "all";
       state.query = "";
+      state.expandedAll = false;
       $("#search-input").value = "";
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === "全部"));
       document.querySelectorAll(".media-pill").forEach((b) => b.classList.toggle("active", b.dataset.media === "all"));
       applyFilters();
+    });
+
+    $("#toggle-fold-btn").addEventListener("click", () => {
+      state.expandedAll = !state.expandedAll;
+      applyFilters();
+      if (!state.expandedAll) {
+        $("#projects").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
   }
 
@@ -227,14 +400,43 @@
       return true;
     });
 
-    $("#project-count-badge").textContent = state.filtered.length;
+    const isDefaultView = state.category === "全部" && state.media === "all" && !q;
+    const foldBar = $("#fold-bar");
+
     if (state.filtered.length === 0) {
+      $("#project-count-badge").textContent = "0";
       $("#projects-grid").innerHTML = "";
+      foldBar.classList.add("hidden");
       $("#empty-state").classList.remove("hidden");
-    } else {
-      $("#empty-state").classList.add("hidden");
-      $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
+      return;
     }
+
+    $("#empty-state").classList.add("hidden");
+
+    if (isDefaultView) {
+      const coreList = state.filtered.filter((p) => p.is_core !== false);
+      const foldedCount = state.filtered.length - coreList.length;
+      if (foldedCount > 0 && !state.expandedAll) {
+        $("#project-count-badge").textContent = `精选 ${coreList.length} / 共 ${state.filtered.length}`;
+        $("#projects-grid").innerHTML = coreList.map(renderCard).join("");
+        $("#fold-hint").textContent = `当前优先展示 ${coreList.length} 项游戏 / 策划 / 测试 / AI 核心作品，已自动折叠 ${foldedCount} 项大学专业实训与建模作业`;
+        $("#toggle-fold-btn").textContent = `📦 展开全部大学专业实训沉淀（+${foldedCount} 项，查看全部 ${state.filtered.length} 项）`;
+        foldBar.classList.remove("hidden");
+        return;
+      }
+      if (foldedCount > 0 && state.expandedAll) {
+        $("#project-count-badge").textContent = `${state.filtered.length}`;
+        $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
+        $("#fold-hint").textContent = `已展开全部 ${state.filtered.length} 项作品（含 ${foldedCount} 项大学专业实训与建模沉淀）`;
+        $("#toggle-fold-btn").textContent = `🔼 收起专业实训作业（仅看 ${coreList.length} 项核心精选）`;
+        foldBar.classList.remove("hidden");
+        return;
+      }
+    }
+
+    $("#project-count-badge").textContent = `${state.filtered.length}`;
+    $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
+    foldBar.classList.add("hidden");
   }
 
   function renderSkills(data) {
@@ -536,9 +738,25 @@
 
   function bindGlobalEvents() {
     document.addEventListener("click", (e) => {
+      const openProjBtn = e.target.closest("[data-open-project]");
+      if (openProjBtn) {
+        const code = openProjBtn.dataset.openProject;
+        closeSample();
+        openProject(code);
+        return;
+      }
+      const sampleCard = e.target.closest(".sample-card");
+      if (sampleCard) {
+        openSample(sampleCard.dataset.sampleId);
+        return;
+      }
       const card = e.target.closest(".p-card");
       if (card) {
         openProject(card.dataset.code);
+        return;
+      }
+      if (e.target.closest("[data-close-sample]")) {
+        closeSample();
         return;
       }
       if (e.target.closest("[data-close-modal]")) {
@@ -551,6 +769,10 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && document.activeElement?.classList.contains("sample-card")) {
+        openSample(document.activeElement.dataset.sampleId);
+        return;
+      }
       if (e.key === "Enter" && document.activeElement?.classList.contains("p-card")) {
         openProject(document.activeElement.dataset.code);
         return;
@@ -564,6 +786,10 @@
           state.lbIdx = (state.lbIdx + 1) % state.lbShots.length;
           updateLightbox();
         }
+        return;
+      }
+      if (!$("#sample-modal").classList.contains("hidden") && e.key === "Escape") {
+        closeSample();
         return;
       }
       if (!$("#project-modal").classList.contains("hidden") && e.key === "Escape") {
@@ -585,25 +811,38 @@
       const url = `${location.origin}${location.pathname}#${state.currentCode}`;
       copyText(url, `已复制项目直达链接（#${state.currentCode}）`);
     });
+
+    $("#copy-sample-link-btn").addEventListener("click", () => {
+      if (!state.currentSampleId) return;
+      const url = `${location.origin}${location.pathname}#${state.currentSampleId}`;
+      copyText(url, `已复制样张直达链接（#${state.currentSampleId}）`);
+    });
   }
 
   async function boot() {
     initTheme();
     bindGlobalEvents();
-    const res = await fetch("data/portfolio.json", { cache: "no-cache" });
+    const res = await fetch("data/portfolio.json?v=20261225", { cache: "no-cache" });
     const data = await res.json();
     state.data = data;
     state.filtered = data.projects;
 
     renderHero(data);
     renderFeatured(data);
+    renderGamerWall(data);
+    renderSamples(data);
     renderFilters(data);
     applyFilters();
     renderSkills(data);
 
-    const m = location.hash.match(/^#(P\d{2})$/i);
-    if (m) {
-      openProject(m[1].toUpperCase(), false);
+    const pm = location.hash.match(/^#(P\d{2})$/i);
+    if (pm) {
+      openProject(pm[1].toUpperCase(), false);
+      return;
+    }
+    const sm = location.hash.match(/^#(sample-[a-z0-9-]+)$/i);
+    if (sm) {
+      openSample(sm[1].toLowerCase(), false);
     }
   }
 

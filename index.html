@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>郭永发 · 个人作品集 | Unity 游戏开发 · 游戏策划 · AI 协作</title>
-  <meta name="description" content="郭永发（2027届虚拟现实技术本科）个人互动作品集：覆盖 Unity 3D/2D 游戏开发、玩法与关卡策划、功能测试验收、AI 协作原型、VR/XR 与数字孪生项目，支持在线观看实机视频与高清截图。">
+  <title>郭永发 · 个人作品集 | 游戏策划 · 游戏测试 · 游戏运营与 AI 协作</title>
+  <meta name="description" content="郭永发（2027届虚拟现实技术本科，现居浙江宁波）个人互动作品集：覆盖游戏玩法与关卡策划、黑盒功能测试验收、游戏运营与 AI 协作原型落地、100+ 款多平台游戏阅历及真实测试/策划样张，支持在线观看完整实机视频。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='32' font-family='sans-serif' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=20261225">
 </head>
 <body>
   <header class="topbar">
@@ -17,6 +17,8 @@
       </a>
       <nav class="nav-links" aria-label="主导航">
         <a href="#featured">核心代表作</a>
+        <a href="#gamer-wall">游戏阅历</a>
+        <a href="#samples">测试/策划样张</a>
         <a href="#projects">全部作品</a>
         <a href="#skills">技能与荣誉</a>
       </nav>
@@ -37,11 +39,11 @@
             <img class="hero-avatar" src="assets/avatar.jpg" alt="郭永发">
             <div>
               <div class="status-row">
-                <span class="pill pill-accent">浙江 · 宁波 · 2027 届本科在读 · 月内可到岗实习</span>
+                <span class="pill pill-accent">浙江 · 宁波 · 2027 届本科在读 · 月内可线下到岗（支持跨城实习）</span>
                 <span class="pill pill-gold">🏆 CCVR 2024 全国总决赛三等奖</span>
               </div>
               <h1 class="hero-title">郭永发</h1>
-              <p class="hero-subtitle">Unity 游戏开发 · 游戏策划与原型 · AI 协作落地</p>
+              <p class="hero-subtitle">游戏玩法策划 · 黑盒测试验收 · 游戏运营与 AI 协作落地</p>
             </div>
           </div>
           <p class="hero-bio" id="hero-bio"></p>
@@ -53,7 +55,7 @@
             </button>
             <a class="btn btn-outline" href="https://blog.snowstar.top" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span>个人博客 blog.snowstar.top</span>
+              <span>攻略与工具博客 blog.snowstar.top</span>
             </a>
             <a class="btn btn-outline" href="https://github.com/SnowStar0" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
@@ -71,11 +73,39 @@
         <div class="section-head">
           <div>
             <h2>核心代表作</h2>
-            <p class="section-desc">按作品完整度与内容含金量精选的 6 个代表性项目，均附完整在线实机视频与真实职责说明</p>
+            <p class="section-desc">精选 6 个代表性游戏原型、AI 协作验收与 AIGC 作品，均附完整在线实机视频与真实职责说明</p>
           </div>
           <a class="link-more" href="#projects">浏览全部 40 个作品 →</a>
         </div>
         <div id="featured-grid" class="featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Core Gaming Experience Wall (100+ Games) -->
+    <section id="gamer-wall" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>核心游戏阅历 <span class="count-badge">100+ 款多平台</span></h2>
+            <p class="section-desc" id="gamer-summary"></p>
+          </div>
+          <a class="link-more" href="https://blog.snowstar.top" target="_blank" rel="noopener noreferrer">查看攻略博客 →</a>
+        </div>
+        <div id="gamer-metrics" class="gamer-metrics"></div>
+        <div id="gamer-grid" class="gamer-grid"></div>
+      </div>
+    </section>
+
+    <!-- Online Readable QA & Design Sample Docs -->
+    <section id="samples" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>策划拆解与测试验收样张 <span class="count-badge">在线直览</span></h2>
+            <p class="section-desc">面向游戏测试、游戏策划与游戏运营面试官整理的 2 份真实项目实操样张，点击即可在线阅读，支持复制直达链接单独发送</p>
+          </div>
+        </div>
+        <div id="samples-grid" class="samples-grid"></div>
       </div>
     </section>
 
@@ -84,8 +114,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>全部作品档案 <span id="project-count-badge" class="count-badge">40</span></h2>
-            <p class="section-desc">按作品内容丰富度与工程完整度由高到低排序：有视频均展示完整实机演示，无视频提供高清图集，策划与后台工程提供结构化架构说明</p>
+            <h2>全部作品档案 <span id="project-count-badge" class="count-badge">精选 15 / 共 40</span></h2>
+            <p class="section-desc">默认优先展示 15 项游戏、策划、测试与 AI 核心作品，可一键展开全部 25 项大学专业实训沉淀，或直接按分类/关键词检索全部 40 项</p>
           </div>
         </div>
 
@@ -97,12 +127,16 @@
             <div id="media-filters" class="media-pills" role="group" aria-label="展示形式筛选"></div>
             <div class="search-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="search-input" type="search" placeholder="搜索项目名、Unity、Shader、VR、AI、Cesium..." autocomplete="off">
+              <input id="search-input" type="search" placeholder="搜索项目名、解谜、测试、策划、Unity、VR、AI、SillyTavern..." autocomplete="off">
             </div>
           </div>
         </div>
 
         <div id="projects-grid" class="projects-grid"></div>
+        <div id="fold-bar" class="fold-bar hidden">
+          <p id="fold-hint" class="fold-hint"></p>
+          <button id="toggle-fold-btn" class="btn btn-outline" type="button"></button>
+        </div>
         <div id="empty-state" class="empty-state hidden">
           <p>没有找到符合条件的项目，试试清空关键词或切换分类。</p>
           <button id="reset-filters-btn" class="btn btn-outline" type="button">重置全部筛选</button>
@@ -214,6 +248,32 @@
     </div>
   </div>
 
+  <!-- Sample Document Modal -->
+  <div id="sample-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sample-modal-title">
+    <div class="modal-backdrop" data-close-sample></div>
+    <div class="modal-dialog sample-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-header-meta">
+          <span id="sample-modal-kind" class="code-tag"></span>
+          <span id="sample-modal-audience" class="cat-tag"></span>
+        </div>
+        <div class="modal-header-actions">
+          <button id="copy-sample-link-btn" class="btn btn-sm btn-outline" type="button" title="复制本样张直达链接">🔗 复制样张直达链接</button>
+          <button class="modal-close" type="button" data-close-sample aria-label="关闭样张弹窗">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body sample-modal-body" id="sample-modal-body">
+        <div class="modal-title-wrap">
+          <h3 id="sample-modal-title"></h3>
+          <p id="sample-modal-subtitle" class="modal-subtitle"></p>
+          <div id="sample-modal-tags" class="tag-cloud"></div>
+        </div>
+        <div id="sample-modal-content"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Image Lightbox -->
   <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="高清截图预览">
     <div class="lightbox-backdrop" data-close-lightbox></div>
@@ -229,6 +289,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="assets/hls.min.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=20261225"></script>
 </body>
 </html>
