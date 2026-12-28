@@ -1,301 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>郭永发 · 游戏策划、Unity 原型与交互作品集</title>
-  <meta name="description" content="郭永发，2027 届虚拟现实技术本科生。收录国赛获奖团队作品《逃出生天》、个人原型《趋光者》、VR 交互作品、游戏内容与测试设计练习，附实机视频和个人分工。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='32' font-family='sans-serif' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/styles.css?v=20261228r2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>郭永发 · 游戏策划与交互作品集</title>
+<meta name="description" content="2027 届虚拟现实技术本科。游戏策划与交互作品集，收录 CCVR 全国总决赛三等奖作品《逃出生天》、毕业设计《云栖雅居》、个人原型《趋光者》及图文攻略和测试设计。">
+<link rel="icon" href="assets/avatar.jpg">
+<link rel="stylesheet" href="assets/styles.css?v=1228-portfolio3">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolioTheme')||'light'}catch{}</script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-dot"></span>
-        <span>郭永发 · 作品集</span>
-      </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#featured">核心代表作</a>
-        <a href="#gamer-wall">游戏阅历</a>
-        <a href="#samples">设计与测试</a>
-        <a href="#projects">全部作品</a>
-        <a href="#skills">技能与荣誉</a>
-      </nav>
-      <div class="topbar-actions">
-        <button id="theme-toggle" class="icon-btn" type="button" title="切换浅色/深色模式" aria-label="切换浅色/深色模式">
-          <span id="theme-icon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-card">
-        <div class="hero-left">
-          <div class="hero-profile">
-            <img class="hero-avatar" src="assets/avatar.jpg" alt="郭永发">
-            <div>
-              <div class="status-row">
-                <span class="pill pill-accent">2027 届虚拟现实技术本科 · 求职杭州 / 上海</span>
-                <span class="pill pill-accent">随时到岗 · 每周 5 天 · 可实习 6 个月</span>
-                <span class="pill pill-gold">🏆 CCVR 2024 全国总决赛三等奖 · 团队</span>
-              </div>
-              <h1 class="hero-title">郭永发</h1>
-              <p class="hero-subtitle">游戏玩法与关卡设计 · Unity 原型 · 交互与内容实践</p>
-            </div>
-          </div>
-          <!-- Keep this first-paint copy in sync with profile.bio and renderHero. -->
-          <p class="hero-bio" id="hero-bio">我喜欢把想法做成能玩的关卡。在 3D 反诈解谜游戏《逃出生天》中，我负责故事背景、玩法流程和全部谜题设计，并编写背包及部分交互脚本，团队获 CCVR 2024 全国总决赛三等奖。个人作品《趋光者》从立项文档到 Unity 2D 双关卡与多层平台 BOSS 战原型均由我完成。累计游玩 100+ 款游戏，最熟悉《我的世界》的模组与整合包。</p>
-          <div class="hero-contacts">
-            <button id="copy-email-btn" class="btn btn-primary" type="button" data-email="snowstar00@outlook.com">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <span>snowstar00@outlook.com</span>
-              <span class="btn-sub">点击复制</span>
-            </button>
-            <a class="btn btn-outline" href="https://blog.snowstar.top" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span>攻略与工具博客 blog.snowstar.top</span>
-            </a>
-            <a class="btn btn-outline" href="https://github.com/SnowStar0" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-              <span>GitHub</span>
-            </a>
-          </div>
-        </div>
-        <div class="hero-stats" id="hero-stats">
-          <div class="stat-tile"><div class="stat-val">40</div><div class="stat-lbl">收录作品</div></div>
-          <div class="stat-tile"><div class="stat-val">25</div><div class="stat-lbl">含视频 (42段)</div></div>
-          <div class="stat-tile"><div class="stat-val">100+</div><div class="stat-lbl">多平台游戏阅历</div></div>
-          <div class="stat-tile"><div class="stat-val">CCVR</div><div class="stat-lbl">全国总决赛三等奖</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Featured Showcase -->
-    <section id="featured" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>核心代表作</h2>
-            <p class="section-desc">从密室解谜、横版战斗到 VR 交互。精选 6 项作品，点开可看项目过程、个人分工和视频或图文。</p>
-          </div>
-          <a class="link-more" href="#projects">浏览全部 40 个作品 →</a>
-        </div>
-        <div id="featured-grid" class="featured-grid"></div>
-      </div>
-    </section>
-
-    <!-- Core Gaming Experience Wall (100+ Games) -->
-    <section id="gamer-wall" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>游戏经历 <span class="count-badge">跨平台 100+ 款</span></h2>
-            <p class="section-desc" id="gamer-summary"></p>
-          </div>
-          <a class="link-more" href="https://blog.snowstar.top" target="_blank" rel="noopener noreferrer">查看攻略博客 →</a>
-        </div>
-        <div id="gamer-metrics" class="gamer-metrics"></div>
-        <div id="gamer-grid" class="gamer-grid"></div>
-      </div>
-    </section>
-
-    <!-- Online Readable QA & Design Sample Docs -->
-    <section id="samples" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>项目拆解与测试设计练习 <span class="count-badge">在线阅读</span></h2>
-            <p class="section-desc">第一份回顾已实现的设计，并提出改进设想。第二份展示如何拆分交互风险，用例尚未执行。</p>
-          </div>
-        </div>
-        <div id="samples-grid" class="samples-grid"></div>
-      </div>
-    </section>
-
-    <!-- All 40 Projects -->
-    <section id="projects" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>全部作品档案 <span id="project-count-badge" class="count-badge">精选 15 / 共 40</span></h2>
-            <p class="section-desc">共 40 项作品，其中 25 项附视频，其余可查看图文、方案或项目说明。默认展示 15 项，也可按类别或关键词检索。</p>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-row">
-            <div id="category-tabs" class="tabs" role="tablist" aria-label="项目分类"></div>
-          </div>
-          <div class="filter-row filter-row-sub">
-            <div id="media-filters" class="media-pills" role="group" aria-label="展示形式筛选"></div>
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="search-input" type="search" placeholder="搜索项目名、解谜、测试、策划、Unity、VR、AI、SillyTavern..." autocomplete="off">
-            </div>
-          </div>
-        </div>
-
-        <div id="projects-grid" class="projects-grid"></div>
-        <div id="fold-bar" class="fold-bar hidden">
-          <p id="fold-hint" class="fold-hint"></p>
-          <button id="toggle-fold-btn" class="btn btn-outline" type="button"></button>
-        </div>
-        <div id="empty-state" class="empty-state hidden">
-          <p>没有找到符合条件的项目，试试清空关键词或切换分类。</p>
-          <button id="reset-filters-btn" class="btn btn-outline" type="button">重置全部筛选</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills & Awards -->
-    <section id="skills" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>技能与荣誉</h2>
-            <p class="section-desc">浙江广厦建设职业技术大学 · 虚拟现实技术（2023.09 – 2027.06）</p>
-          </div>
-        </div>
-        <div id="awards-row" class="awards-row"></div>
-        <div id="skills-grid" class="skills-grid"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>郭永发</strong> · 个人互动作品集
-      </div>
-      <div class="footer-links">
-        <a href="mailto:snowstar00@outlook.com">snowstar00@outlook.com</a>
-        <span>·</span>
-        <a href="https://blog.snowstar.top" target="_blank" rel="noopener noreferrer">blog.snowstar.top</a>
-        <span>·</span>
-        <span id="footer-updated"></span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Project Detail Modal -->
-  <div id="project-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-backdrop" data-close-modal></div>
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div class="modal-header-meta">
-          <span id="modal-code" class="code-tag"></span>
-          <span id="modal-category" class="cat-tag"></span>
-          <span id="modal-period" class="meta-muted"></span>
-        </div>
-        <div class="modal-header-actions">
-          <button id="copy-link-btn" class="btn btn-sm btn-outline" type="button" title="复制本项目直达链接">🔗 复制直达链接</button>
-          <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">✕</button>
-        </div>
-      </div>
-
-      <div class="modal-body" id="modal-body">
-        <div class="modal-title-wrap">
-          <h3 id="modal-title"></h3>
-          <p id="modal-subtitle" class="modal-subtitle"></p>
-          <div id="modal-badges" class="modal-badges"></div>
-        </div>
-
-        <!-- Tiered Media Stage: Video / Gallery / Text-Architecture -->
-        <div id="modal-media-stage" class="media-stage"></div>
-
-        <!-- Structured Details -->
-        <div class="modal-info-grid">
-          <div class="info-main">
-            <div class="info-card" id="modal-role-card"></div>
-            <div class="info-card">
-              <h4>项目简介与背景</h4>
-              <p id="modal-summary" class="prose"></p>
-              <p id="modal-story" class="prose prose-sub"></p>
-            </div>
-            <div class="info-card" id="modal-hard-card">
-              <h4>设计与实现思路</h4>
-              <p id="modal-hard" class="prose"></p>
-            </div>
-            <div class="info-card">
-              <h4>内容拆解</h4>
-              <ul id="modal-modules" class="clean-list"></ul>
-            </div>
-          </div>
-
-          <aside class="info-side">
-            <div class="info-card">
-              <h4>项目亮点</h4>
-              <ul id="modal-highlights" class="clean-list clean-list-accent"></ul>
-            </div>
-            <div class="info-card" id="modal-scale-card">
-              <h4>项目成果</h4>
-              <div id="modal-scale" class="scale-list"></div>
-            </div>
-            <div class="info-card">
-              <h4>技术栈与工具</h4>
-              <div id="modal-tech" class="tag-cloud"></div>
-            </div>
-            <div class="info-card hidden" id="modal-links-card">
-              <h4>线上访问</h4>
-              <div id="modal-links"></div>
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="modal-prev" class="btn btn-sm btn-outline" type="button">← 上一个项目</button>
-        <span id="modal-pos" class="meta-muted"></span>
-        <button id="modal-next" class="btn btn-sm btn-outline" type="button">下一个项目 →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sample Document Modal -->
-  <div id="sample-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sample-modal-title">
-    <div class="modal-backdrop" data-close-sample></div>
-    <div class="modal-dialog sample-modal-dialog">
-      <div class="modal-header">
-        <div class="modal-header-meta">
-          <span id="sample-modal-kind" class="code-tag"></span>
-          <span id="sample-modal-audience" class="cat-tag"></span>
-        </div>
-        <div class="modal-header-actions">
-          <button id="copy-sample-link-btn" class="btn btn-sm btn-outline" type="button" title="复制本样张直达链接">🔗 复制样张直达链接</button>
-          <button class="modal-close" type="button" data-close-sample aria-label="关闭样张弹窗">✕</button>
-        </div>
-      </div>
-
-      <div class="modal-body sample-modal-body" id="sample-modal-body">
-        <div class="modal-title-wrap">
-          <h3 id="sample-modal-title"></h3>
-          <p id="sample-modal-subtitle" class="modal-subtitle"></p>
-          <div id="sample-modal-tags" class="tag-cloud"></div>
-        </div>
-        <div id="sample-modal-content"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Image Lightbox -->
-  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="高清截图预览">
-    <div class="lightbox-backdrop" data-close-lightbox></div>
-    <button class="lightbox-close" type="button" data-close-lightbox aria-label="关闭大图">✕</button>
-    <button id="lb-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="上一张">‹</button>
-    <figure class="lightbox-figure">
-      <img id="lb-img" src="" alt="">
-      <figcaption id="lb-cap"></figcaption>
-    </figure>
-    <button id="lb-next" class="lightbox-nav lightbox-next" type="button" aria-label="下一张">›</button>
-  </div>
-
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <script src="assets/hls.min.js"></script>
-  <script src="assets/app.js?v=20261228r2"></script>
-</body>
-</html>
+<body id="top">
+<header><div class="wrap bar">
+<a class="logo" href="#top"><img src="assets/avatar.jpg" width="32" height="32" alt=""><span>郭永发 <small>作品集</small></span></a>
+<nav aria-label="主导航"><a href="#featured">代表作</a><a href="#samples">工作样例</a><a href="#projects">作品索引</a><a href="#skills">关于我</a></nav>
+<button id="theme" type="button" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg></button>
+</div></header>
+<main class="wrap">
+<section class="intro" aria-labelledby="title"><div>
+<p class="eyebrow">GAME DESIGN &amp; INTERACTION</p>
+<h1 id="title">郭永发<span>游戏策划与交互设计</span></h1>
+<p class="status">2027 届虚拟现实技术本科 · 现居宁波 <b></b> 随时到岗 · 每周 5 天 · 可实习 6 个月</p></div>
+<div class="contacts"><a href="mailto:snowstar00@outlook.com">snowstar00@outlook.com ↗</a><div><a target="_blank" rel="noopener noreferrer" href="https://blog.snowstar.top/">个人博客 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/SnowStar0">GitHub ↗</a></div></div>
+</section>
+<section id="featured"><div class="section-title"><h2>代表作品</h2><a href="#projects">全部作品 ↓</a></div>
+<div id="featured-grid" class="grid">
+<a href="#P10">逃出生天 · CCVR 2024 全国总决赛三等奖</a>
+<a href="#P01">云栖雅居 · 毕业设计</a>
+<a href="#P11">趋光者 · 独立课程原型</a>
+</div></section>
+<section id="samples"><div class="section-title"><h2>工作样例</h2></div><div class="grid samples" id="samples-grid"></div></section>
+<section id="projects"><div class="section-title"><h2>作品索引 <small id="count"></small></h2>
+<label class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" aria-label="搜索全部作品" placeholder="搜索项目、工具或关键词"></label></div>
+<div class="filters"><div id="tabs" aria-label="作品分类" role="group"></div><select id="format" aria-label="展示形式"><option value="">全部形式</option><option value="video">含视频</option><option value="gallery">图集</option><option value="writing">文章与策划案</option></select></div>
+<div class="grid catalog" id="projects-grid"></div><p id="empty" hidden>没有找到相关作品。<button id="clear">重置筛选</button></p></section>
+<section id="skills"><div class="section-title"><h2>关于我</h2></div>
+<div class="bio">
+<div><h3>浙江广厦建设职业技术大学</h3><p>虚拟现实技术 · 2027 届本科</p><p>关注玩法与关卡设计。在 Unity 里搭建场景、配置界面与交互，用可运行的原型检查流程，在试玩中发现问题并逐轮复测。</p></div>
+<div><h3>荣誉与认证</h3><p><b>2024</b> 第七届中国虚拟现实大赛全国总决赛三等奖<br><a href="#P10">团队作品《逃出生天》↗</a></p><p><b>2026</b> 网络与信息安全管理员（三级 / 高级工）</p></div>
+<div id="gamer-wall"><h3>游戏经历 · 累计体验 100+ 款</h3><p>玩了 9 年《我的世界》，最喜欢整合包给同一套生存规则带来的变化。模组改变配方和资源用途，玩家下一步想做的事也就不同了。</p><details><summary>查看部分游戏经历</summary><div id="games"></div></details></div></div></section>
+<noscript>项目详情与视频切换需要启用 JavaScript。也可以通过上方博客访问文章。</noscript>
+<p id="error" role="alert" hidden>作品暂时没有加载成功。<button onclick="location.reload()">重新加载</button></p>
+</main>
+<footer class="wrap"><a href="mailto:snowstar00@outlook.com">snowstar00@outlook.com</a><a href="#top">返回顶部 ↑</a></footer>
+<dialog id="project" aria-labelledby="modal-title"><div class="dialog-head"><span id="crumb"></span><div><button id="share">复制链接</button><button aria-label="关闭详情" id="close" autofocus>×</button></div></div><div id="detail"></div></dialog>
+<dialog id="lightbox" aria-label="原图查看"><button aria-label="关闭原图" id="exit-image">×</button><button aria-label="上一张" id="prev">‹</button><figure><img id="full" alt=""><figcaption id="caption"></figcaption></figure><button aria-label="下一张" id="next">›</button></dialog>
+<script src="assets/app.js?v=1228-portfolio3" defer></script>
+</body></html>

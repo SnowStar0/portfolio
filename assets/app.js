@@ -1,853 +1,172 @@
-(() => {
-  "use strict";
-
-  const state = {
-    data: null,
-    category: "全部",
-    media: "all",
-    query: "",
-    expandedAll: false,
-    filtered: [],
-    currentCode: null,
-    currentSampleId: null,
-    lbShots: [],
-    lbIdx: 0,
-    hls: null,
-  };
-
-  const $ = (sel) => document.querySelector(sel);
-
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const button=(text,attrs)=>`<button type="button" ${attrs}>${esc(text)}</button>`;
+let db,filter='',active,slide,player,deferred,returnHash='',originFocus=null;
+const panel=$('#project'),zoom=$('#lightbox');
+$('#theme').onclick=()=>{
+ const val=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=val;
+ try{localStorage.setItem('portfolioTheme',val)}catch{}
+};
+function card(p,large=false){
+ const cred=p.badge || p.kind;
+ const art=p.cover?`<img src="${esc(p.cover)}" alt="" ${large?'fetchpriority="high"':'loading="lazy"'}>`:
+ `<div class="diagram"><strong>${p.code==='P23'?'AR':'VR'}</strong><span>${p.notes.map(n=>esc(n[0])).join(' → ')}</span></div>`;
+ return `<a class="card ${p.code}" href="#${p.code}"><div class="art">${art}<span class="stamp ${p.badge?'gold':''}">${esc(cred)}</span></div>
+ <div class="copy"><h3>${esc(p.name)}<span aria-hidden="true">↗</span></h3><div class="sub">${esc(p.sub)}</div>
+ ${large?`<p>${esc(p.lead)}</p>`:''}</div></a>`;
+}
+function fill(){
+ const find=code=>db.projects.find(p=>p.code===code);
+ $('#featured-grid').innerHTML=db.featured_codes.map(k=>card(find(k),true)).join('');
+ const paths=['<path d="M6 5v14m0-8c0-4 12 0 12-6"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="20" r="2"/>','<path d="M4 4h16v16H4zM8 9h8m-8 4h8m-8 4h5"/>','<path d="M4 5h16v14H4zM8 12l3 3 5-6"/>'];
+ $('#samples-grid').innerHTML=[db.sample_docs[0],{code:'P28',sub:'内容运营',name:'游戏攻略与工具教程',summary:'把反复查视频的开服过程整理为 5 个环节、12 张配图，附两篇博客原文。'},db.sample_docs[1]].map((s,i)=>
+ `<a class="sample" href="#${s.code}"><div class="label"><svg aria-hidden="true" viewBox="0 0 24 24">${paths[i]}</svg>${s.sub}</div><h3>${s.name}<span>↗</span></h3><p>${s.summary}</p></a>`).join('');
+ $('#tabs').innerHTML=['',...new Set(db.projects.map(x=>x.category))].map(t=>button(t||'全部',`data-filter="${esc(t)}"`)).join('');
+ $('#tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){filter=e.target.dataset.filter;render()}};
+ $('#format').onchange=$('#query').oninput=render;
+ $('#clear').onclick=()=>{filter=$('#format').value=$('#query').value='';render()};
+ $('#games').innerHTML=db.games.map(g=>`<h4>${esc(g.title)}</h4><p>${g.games.map(x=>esc(x.name)+' '+esc(x.meta)).join('，')}</p>`).join('');
+ render();
+}
+function render(){
+ const q=$('#query').value.trim().toLowerCase(),fmt=$('#format').value;
+ const items=db.projects.filter(p=>{
+  const type=p.videos.length?'video':!p.cover||p.code==='P28'?'writing':'gallery';
+  return (!filter||p.category===filter)&&(!fmt||fmt===type)&&(!q||[p.code,p.name,p.category,p.summary,p.role,p.sub,p.kind,p.badge,p.lead,...p.tech_stack,...p.notes.flat(),...p.shots.map(s=>s.caption)].join(' ').toLowerCase().includes(q));
+ });
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter?'true':'false'));
+ $('#count').textContent=`${items.length} / ${db.projects.length}`;
+ $('#projects-grid').innerHTML=items.map(p=>card(p)).join('');
+ $('#empty').hidden=!!items.length;
+}
+function stopPlayer(){
+ if(player){player.destroy();player=null}
+ const el=$('#movie');
+ if(el){el.pause();el.removeAttribute('src');el.load()}
+}
+function hls(){
+ if(window.Hls)return Promise.resolve(window.Hls);
+ if(!deferred)deferred=new Promise((ok,no)=>{
+  const script=document.createElement('script');
+  script.onload=()=>ok(window.Hls);script.onerror=no;script.src='assets/hls.min.js';document.head.append(script);
+ });
+ return deferred;
+}
+async function showVideo(index){
+ stopPlayer();
+ const clip=active.videos[index],stage=$('#stage');
+ stage.innerHTML=`<video id="movie" controls playsinline preload="metadata" poster="${esc(clip.poster)}" aria-label="${esc(clip.label)}"></video><p class="caption">${esc(clip.label)}</p>`;
+ const video=$('#movie');
+ document.querySelectorAll('[data-video]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.video)===index?'true':'false'));
+ activatePhoto(-1);
+ const fail=()=>{if(video.isConnected)$('#stage .caption').textContent='当前浏览器无法加载视频，可切换下方截图或重新点选视频。'};
+ video.onerror=fail;
+ try{
+  if(!clip.video.endsWith('.m3u8')||video.canPlayType('application/vnd.apple.mpegurl'))video.src=clip.video;
+  else{
+   const Hls=await hls();
+   if(!video.isConnected)return;
+   if(!Hls.isSupported()){fail();return}
+   player=new Hls({maxBufferLength:22,maxMaxBufferLength:45});
+   player.on(Hls.Events.ERROR,(_,event)=>{if(event.fatal)fail()});
+   player.loadSource(clip.video);player.attachMedia(video);
   }
-
-  function fmtDur(sec) {
-    const s = Math.max(0, Math.round(Number(sec) || 0));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${String(r).padStart(2, "0")}`;
+  video.play().catch(()=>{});
+ }catch{fail()}
+}
+function activatePhoto(i){
+ document.querySelectorAll('[data-pic]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.pic)===i?'true':'false'));
+}
+function photo(i){
+ stopPlayer();slide=i;
+ const p=active.shots[i];
+ $('#stage').innerHTML=`<button id="enlarge" aria-label="查看原图"><img src="${esc(p.src)}" alt="${esc(p.caption)}"><span>放大 ↗</span></button><p class="caption">${esc(p.caption)}</p>`;
+ $('#enlarge').onclick=()=>{big(0);zoom.showModal()};
+ document.querySelectorAll('[data-video]').forEach(b=>b.setAttribute('aria-pressed','false'));
+ activatePhoto(i);
+}
+function big(step){
+ const a=active.shots;slide=(slide+step+a.length)%a.length;
+ $('#full').src=a[slide].src;$('#full').alt=a[slide].caption;
+ $('#caption').textContent=`${slide+1} / ${a.length}　${a[slide].caption}`;
+}
+$('#exit-image').onclick=()=>zoom.close();$('#prev').onclick=()=>big(-1);$('#next').onclick=()=>big(1);
+zoom.onclose=()=>{if(panel.open&&active?.shots?.length&&$('#enlarge'))photo(slide)};
+function media(p){
+ const shots=p.shots.map((s,i)=>`<button data-pic="${i}" aria-label="${esc(s.caption)}" title="${esc(s.caption)}"><img src="${esc(s.src)}" alt=""></button>`).join('');
+ const clips=p.videos.map((v,i)=>button('▷ '+v.label,`data-video="${i}"`)).join('');
+ const pairs={P01:['样板布置','空间净览'],P36:['放置前','放置后']};
+ const pair=pairs[p.code];
+ return `<div class="viewer">${pair?`<div class="switcher">${pair.map((v,i)=>button(v,`data-pic="${i}"`)).join('')}</div>`:''}<div id="stage"></div><div class="film">${shots}</div>${clips?`<div class="videos">${clips}</div>`:''}</div>`;
+}
+function links(p){
+ return p.links?.length?`<div class="links">${p.links.map(([url,title])=>`<a href="${esc(url)}" ${url.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''}>${esc(title)} ↗</a>`).join('')}</div>`:'';
+}
+function branch(){
+ return `<div id="branch"><h3>双结局判定示意</h3><p>切换两项条件，查看对应结果。</p><label><input type="checkbox" id="gate" checked>大门密码正确</label><label><input type="checkbox" id="proof">已取得关键证据</label><output id="result" aria-live="polite"></output></div>`;
+}
+function detail(p){
+ stopPlayer();if(zoom.open)zoom.close();active=p;
+ const pictures=!!p.shots?.length;
+ $('#crumb').textContent=p.period?`${p.kind}　/　${p.period}`:`工作样例　/　${p.sub}`;
+ $('#detail').innerHTML=`<div class="modal-intro">${p.badge?`<div class="prize">${esc(p.badge)}</div>`:''}<h2 id="modal-title">${esc(p.name)}</h2><p>${esc(p.summary)}</p></div>
+ <div class="modal-body ${pictures?'two':''}">${pictures?media(p):''}
+ <div class="notes">${p.role?`<div class="personal"><h3>${p.cover?'个人职责':'方案范围'}</h3><p>${esc(p.role)}</p></div>`:''}
+ ${p.code==='P28'?links(p):''}${p.code==='sample-design'?branch():''}
+ ${p.notes.map(([h,t])=>`<div><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}
+ ${p.tech_stack?`<div class="tags">${p.tech_stack.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${p.code==='P28'?'':links(p)}</div></div>`;
+ if(pictures){
+  document.querySelectorAll('[data-pic]').forEach(el=>el.onclick=()=>photo(Number(el.dataset.pic)));
+  document.querySelectorAll('[data-video]').forEach(el=>el.onclick=()=>showVideo(Number(el.dataset.video)));
+  photo(0);
+ }
+ if($('#branch')){
+  const compute=()=>$('#result').textContent=!$('#gate').checked?'大门仍然关闭，尚未进入结局。':$('#proof').checked?'成功逃脱，警方依据证据捣毁诈骗窝点。':'成功逃脱，但警方缺少捣毁窝点的关键证据。';
+  $('#branch').onchange=compute;compute();
+ }
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;$('#close').focus({preventScroll:true});$('#share').textContent='复制链接';
+}
+function route(){
+ if(!db)return;
+ const key=location.hash.slice(1);
+ const p=[...db.projects,...db.sample_docs].find(x=>x.code===(db.aliases[key]||key));
+ if(p){
+  if(!panel.open)originFocus=document.activeElement;
+  detail(p);
+ }else{
+  returnHash=location.hash;
+  if(panel.open)closePanel(false);
+  if(/^P\d+$/.test(key)){
+   $('#projects').scrollIntoView();$('#empty').hidden=false;
+   $('#empty').firstChild.textContent='此旧项目已归档，以下是当前精选作品。';
   }
-
-  function showToast(msg) {
-    const el = $("#toast");
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
-  }
-
-  async function copyText(txt, okMsg) {
-    try {
-      await navigator.clipboard.writeText(txt);
-      showToast(okMsg);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-      showToast(okMsg);
-    }
-  }
-
-  function initTheme() {
-    const saved = localStorage.getItem("portfolio-theme");
-    const theme = saved || "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    $("#theme-icon").textContent = theme === "dark" ? "☀️" : "🌙";
-    $("#theme-toggle").addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("portfolio-theme", next);
-      $("#theme-icon").textContent = next === "dark" ? "☀️" : "🌙";
-    });
-  }
-
-  function renderCard(p) {
-    const hasVideo = p.videos && p.videos.length > 0;
-    const hasShots = p.shots && p.shots.length > 0;
-
-    let thumbHtml = "";
-    if (hasVideo) {
-      const cover = p.videos[0].poster || (hasShots ? p.shots[0].src : "");
-      const badgeText = p.videos.length > 1
-        ? `🎬 ${p.videos.length} 段视频 · ${fmtDur(p.videos[0].out_dur)}`
-        : `🎬 项目视频 · ${fmtDur(p.videos[0].out_dur)}`;
-      thumbHtml = `
-        <div class="p-thumb">
-          <img src="${esc(cover)}" alt="${esc(p.name)}" loading="lazy">
-          <div class="p-play-overlay">
-            <span class="p-play-btn" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-            </span>
-          </div>
-          <span class="p-media-badge is-video">${esc(badgeText)}</span>
-          ${p.award ? `<span class="p-award-ribbon">🏆 获奖作品</span>` : ""}
-        </div>`;
-    } else if (hasShots) {
-      thumbHtml = `
-        <div class="p-thumb">
-          <img src="${esc(p.shots[0].src)}" alt="${esc(p.name)}" loading="lazy">
-          <span class="p-media-badge">🖼️ 项目图文 · ${p.shots.length} 张</span>
-          ${p.award ? `<span class="p-award-ribbon">🏆 获奖作品</span>` : ""}
-        </div>`;
-    } else {
-      const metrics = (p.scale || []).slice(0, 3).map((s) => `<span class="bp-metric">${esc(s[0])}：${esc(s[1])}</span>`).join("");
-      thumbHtml = `
-        <div class="p-thumb">
-          <div class="p-blueprint">
-            <div class="bp-top">
-              <span class="bp-code">${esc(p.code)} · ${esc(p.category.split("、")[0])}</span>
-              <span class="bp-kind">📄 项目说明</span>
-            </div>
-            <div class="bp-mid">${esc(p.subtitle || p.name)}</div>
-            <div class="bp-metrics">${metrics}</div>
-          </div>
-        </div>`;
-    }
-
-    const tags = (p.tech_stack || []).slice(0, 4).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
-
-    return `
-      <article class="p-card" data-code="${esc(p.code)}" tabindex="0" role="button" aria-label="查看项目 ${esc(p.name)}">
-        ${thumbHtml}
-        <div class="p-body">
-          <div class="p-meta">
-            <div class="p-meta-left">
-              <span class="code-tag">${esc(p.code)}</span>
-              <span class="role-chip">${esc(p.role_badge)}</span>
-            </div>
-            <span class="p-period">${esc(p.period)}</span>
-          </div>
-          <h3 class="p-title">${esc(p.name)}</h3>
-          <p class="p-summary">${esc(p.card_summary || p.summary)}</p>
-          <div class="p-tags">${tags}</div>
-        </div>
-      </article>`;
-  }
-
-  function renderHero(data) {
-    $("#hero-bio").textContent = data.profile.bio;
-    const nVid = data.projects.filter((p) => p.media_type === "video").length;
-    const nImg = data.projects.filter((p) => p.media_type === "shots").length;
-    const nClips = data.projects.reduce((acc, p) => acc + (p.videos ? p.videos.length : 0), 0);
-
-    const stats = [
-      { val: `${data.projects.length}`, lbl: "收录作品" },
-      { val: `${nVid}`, lbl: `含视频 (${nClips}段)` },
-      { val: "100+", lbl: "多平台游戏阅历" },
-      { val: "CCVR", lbl: "全国总决赛三等奖" },
-    ];
-    $("#hero-stats").innerHTML = stats
-      .map((s) => `<div class="stat-tile"><div class="stat-val">${esc(s.val)}</div><div class="stat-lbl">${esc(s.lbl)}</div></div>`)
-      .join("");
-
-    $("#footer-updated").textContent = `更新于 ${data.generated_at}`;
-    $("#copy-email-btn").addEventListener("click", (e) => {
-      copyText(e.currentTarget.dataset.email, "已复制邮箱 snowstar00@outlook.com");
-    });
-  }
-
-  function renderFeatured(data) {
-    const byCode = Object.fromEntries(data.projects.map((p) => [p.code, p]));
-    const list = data.featured_codes.map((c) => byCode[c]).filter(Boolean);
-    $("#featured-grid").innerHTML = list.map(renderCard).join("");
-  }
-
-  function renderGamerWall(data) {
-    const gp = data.gamer_profile;
-    if (!gp) return;
-    $("#gamer-summary").textContent = `${gp.headline} · ${gp.summary}`;
-    $("#gamer-metrics").innerHTML = (gp.metrics || [])
-      .map((m) => `
-        <div class="gamer-metric-tile">
-          <div class="gamer-metric-val">${esc(m.value)}</div>
-          <div class="gamer-metric-lbl">${esc(m.label)}</div>
-        </div>`)
-      .join("");
-
-    $("#gamer-grid").innerHTML = (gp.groups || [])
-      .map((g) => {
-        const bodyHtml = g.games
-          ? `<div class="gamer-game-list">
-              ${g.games.map((it) => `
-                <div class="gamer-game-chip">
-                  <span class="gamer-game-name">${esc(it.name)}</span>
-                  <span class="gamer-game-meta">${esc(it.meta)}</span>
-                </div>`).join("")}
-            </div>`
-          : `<ul class="gamer-points">
-              ${(g.points || []).map((pt) => `<li>${esc(pt)}</li>`).join("")}
-            </ul>`;
-        return `
-          <article class="gamer-card">
-            <div class="gamer-card-head">
-              <div class="gamer-title-wrap">
-                <span class="gamer-icon" aria-hidden="true">${esc(g.icon)}</span>
-                <h3 class="gamer-title">${esc(g.title)}</h3>
-              </div>
-              <span class="pill pill-accent">${esc(g.badge)}</span>
-            </div>
-            ${bodyHtml}
-            <p class="gamer-insight">${esc(g.insight)}</p>
-          </article>`;
-      })
-      .join("");
-  }
-
-  function renderSamples(data) {
-    const list = data.sample_docs || [];
-    if (!list.length) return;
-    $("#samples-grid").innerHTML = list
-      .map((s) => `
-        <article class="sample-card" data-sample-id="${esc(s.id)}" tabindex="0" role="button" aria-label="在线阅读样张 ${esc(s.title)}">
-          <div class="sample-card-top">
-            <span class="code-tag">${esc(s.kind)}</span>
-            <span class="sample-audience">${esc(s.audience)}</span>
-          </div>
-          <h3 class="sample-title">${esc(s.title)}</h3>
-          <p class="sample-summary">${esc(s.summary)}</p>
-          <div class="p-tags">
-            ${(s.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
-          </div>
-          <div class="sample-foot">
-            <span class="sample-meta-hint">可复制作品直达链接</span>
-            <span class="sample-cta">点击在线阅读 →</span>
-          </div>
-        </article>`)
-      .join("");
-  }
-
-  function openSample(id, updateHash = true) {
-    const s = (state.data.sample_docs || []).find((x) => x.id === id);
-    if (!s) return;
-
-    closeModal();
-    state.currentSampleId = id;
-
-    $("#sample-modal-kind").textContent = s.kind;
-    $("#sample-modal-audience").textContent = s.audience;
-    $("#sample-modal-title").textContent = s.title;
-    $("#sample-modal-subtitle").textContent = s.subtitle || "";
-    $("#sample-modal-tags").innerHTML = (s.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
-
-    const parts = [];
-    if (s.highlights && s.highlights.length) {
-      parts.push(`
-        <div class="info-card sample-highlights-card">
-          <h4>阅读说明</h4>
-          <ul class="clean-list clean-list-accent">
-            ${s.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
-          </ul>
-        </div>`);
-    }
-
-    if (s.table_headers && s.table_rows) {
-      parts.push(`
-        <div class="sample-table-wrap">
-          <table class="qa-table">
-            <thead>
-              <tr>${s.table_headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
-            </thead>
-            <tbody>
-              ${s.table_rows.map((row) => `
-                <tr>${row.map((cell, ci) => `<td class="${ci === 0 ? "qa-id-cell" : ci === 1 ? "qa-mod-cell" : ""}">${esc(cell)}</td>`).join("")}</tr>`).join("")}
-            </tbody>
-          </table>
-        </div>`);
-    }
-
-    if (s.sections && s.sections.length) {
-      parts.push(
-        s.sections
-          .map((sec) => `
-            <div class="design-section">
-              <div class="design-section-head">
-                <h4>${esc(sec.heading)}</h4>
-                ${sec.badge ? `<span class="pill pill-gold">${esc(sec.badge)}</span>` : ""}
-              </div>
-              <div class="design-blocks">
-                ${(sec.blocks || []).map((b) => `
-                  <div class="design-block">
-                    <div class="design-block-label">${esc(b.label)}</div>
-                    <p class="prose">${esc(b.text)}</p>
-                  </div>`).join("")}
-              </div>
-            </div>`)
-          .join("")
-      );
-    }
-
-    if (s.related_projects && s.related_projects.length) {
-      const byCode = Object.fromEntries(state.data.projects.map((p) => [p.code, p]));
-      const btns = s.related_projects
-        .map((code) => byCode[code])
-        .filter(Boolean)
-        .map((p) => `<button type="button" class="btn btn-sm btn-outline" data-open-project="${esc(p.code)}">🎬 查看 ${esc(p.code)} ${esc(p.name.split("（")[0])} →</button>`)
-        .join("");
-      if (btns) {
-        parts.push(`
-          <div class="sample-related">
-            <div class="sample-related-title">相关项目</div>
-            <div class="sample-related-btns">${btns}</div>
-          </div>`);
-      }
-    }
-
-    $("#sample-modal-content").innerHTML = parts.join("");
-    $("#sample-modal-body").scrollTop = 0;
-    $("#sample-modal").classList.remove("hidden");
-    document.body.classList.add("modal-open");
-
-    if (updateHash) {
-      history.replaceState(null, "", `#${id}`);
-    }
-  }
-
-  function closeSample() {
-    if ($("#sample-modal").classList.contains("hidden")) return;
-    $("#sample-modal").classList.add("hidden");
-    if ($("#project-modal").classList.contains("hidden")) {
-      document.body.classList.remove("modal-open");
-    }
-    state.currentSampleId = null;
-    if (location.hash && /^#sample-[a-z0-9-]+$/i.test(location.hash)) {
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-  }
-
-  function renderFilters(data) {
-    const counts = { "全部": data.projects.length };
-    for (const p of data.projects) {
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    }
-    const cats = ["全部", ...data.categories];
-    $("#category-tabs").innerHTML = cats
-      .map((c) => `<button type="button" class="tab-btn ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)} (${counts[c] || 0})</button>`)
-      .join("");
-
-    const nVid = data.projects.filter((p) => p.media_type === "video").length;
-    const nShots = data.projects.filter((p) => p.media_type === "shots").length;
-    const nText = data.projects.filter((p) => p.media_type === "text").length;
-    const mediaOpts = [
-      { id: "all", label: `全部素材 (${data.projects.length})` },
-      { id: "video", label: `🎬 项目视频 (${nVid})` },
-      { id: "shots", label: `🖼️ 图文展示 (${nShots})` },
-      { id: "text", label: `📄 方案与文字 (${nText})` },
-    ];
-    $("#media-filters").innerHTML = mediaOpts
-      .map((m) => `<button type="button" class="media-pill ${m.id === state.media ? "active" : ""}" data-media="${m.id}">${m.label}</button>`)
-      .join("");
-
-    $("#category-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      state.category = btn.dataset.cat;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      applyFilters();
-    });
-
-    $("#media-filters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".media-pill");
-      if (!btn) return;
-      state.media = btn.dataset.media;
-      document.querySelectorAll(".media-pill").forEach((b) => b.classList.toggle("active", b === btn));
-      applyFilters();
-    });
-
-    $("#search-input").addEventListener("input", (e) => {
-      state.query = e.target.value.trim().toLowerCase();
-      applyFilters();
-    });
-
-    $("#reset-filters-btn").addEventListener("click", () => {
-      state.category = "全部";
-      state.media = "all";
-      state.query = "";
-      state.expandedAll = false;
-      $("#search-input").value = "";
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === "全部"));
-      document.querySelectorAll(".media-pill").forEach((b) => b.classList.toggle("active", b.dataset.media === "all"));
-      applyFilters();
-    });
-
-    $("#toggle-fold-btn").addEventListener("click", () => {
-      state.expandedAll = !state.expandedAll;
-      applyFilters();
-      if (!state.expandedAll) {
-        $("#projects").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  }
-
-  function applyFilters() {
-    const q = state.query;
-    state.filtered = state.data.projects.filter((p) => {
-      if (state.category !== "全部" && p.category !== state.category) return false;
-      if (state.media !== "all" && p.media_type !== state.media) return false;
-      if (q) {
-        const hay = [
-          p.code, p.name, p.subtitle, p.category, p.summary, p.card_summary || "", p.role_badge, p.role_detail,
-          ...(p.tech_stack || []), ...(p.modules || []), ...(p.highlights || []),
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    const isDefaultView = state.category === "全部" && state.media === "all" && !q;
-    const foldBar = $("#fold-bar");
-
-    if (state.filtered.length === 0) {
-      $("#project-count-badge").textContent = "0";
-      $("#projects-grid").innerHTML = "";
-      foldBar.classList.add("hidden");
-      $("#empty-state").classList.remove("hidden");
-      return;
-    }
-
-    $("#empty-state").classList.add("hidden");
-
-    if (isDefaultView) {
-      const coreList = state.filtered.filter((p) => p.is_core !== false);
-      const foldedCount = state.filtered.length - coreList.length;
-      if (foldedCount > 0 && !state.expandedAll) {
-        $("#project-count-badge").textContent = `精选 ${coreList.length} / 共 ${state.filtered.length}`;
-        $("#projects-grid").innerHTML = coreList.map(renderCard).join("");
-        $("#fold-hint").textContent = `当前优先展示 ${coreList.length} 项代表作品，已自动折叠 ${foldedCount} 项课程及其他作品`;
-        $("#toggle-fold-btn").textContent = `📦 展开其他作品（+${foldedCount} 项，查看全部 ${state.filtered.length} 项）`;
-        foldBar.classList.remove("hidden");
-        return;
-      }
-      if (foldedCount > 0 && state.expandedAll) {
-        $("#project-count-badge").textContent = `${state.filtered.length}`;
-        $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
-        $("#fold-hint").textContent = `已展开全部 ${state.filtered.length} 项作品（含 ${foldedCount} 项课程及其他作品）`;
-        $("#toggle-fold-btn").textContent = `🔼 收起其他作品（仅看 ${coreList.length} 项代表作品）`;
-        foldBar.classList.remove("hidden");
-        return;
-      }
-    }
-
-    $("#project-count-badge").textContent = `${state.filtered.length}`;
-    $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
-    foldBar.classList.add("hidden");
-  }
-
-  function renderSkills(data) {
-    $("#awards-row").innerHTML = data.awards
-      .map((a) => `
-        <div class="award-card">
-          <div class="award-top">
-            <span class="award-title">🏆 ${esc(a.title)}</span>
-            <span class="pill pill-gold">${esc(a.date)}</span>
-          </div>
-          <p class="award-note">${esc(a.note)}</p>
-        </div>`)
-      .join("");
-
-    $("#skills-grid").innerHTML = data.skills
-      .map((dom) => `
-        <div class="skill-card">
-          <h3>${esc(dom.domain)}</h3>
-          <p class="skill-desc">${esc(dom.desc)}</p>
-          <ul class="skill-list">
-            ${dom.items.map((it) => `
-              <li class="skill-item">
-                <span>${esc(it.name)}</span>
-                <span class="skill-level">${esc(it.level)}</span>
-              </li>`).join("")}
-          </ul>
-        </div>`)
-      .join("");
-  }
-
-  function destroyHls() {
-    if (state.hls) {
-      try {
-        state.hls.destroy();
-      } catch {}
-      state.hls = null;
-    }
-  }
-
-  function attachVideoSource(videoEl, srcUrl, autoPlay = false) {
-    destroyHls();
-    if (!videoEl || !srcUrl) return;
-    const isHls = /\.m3u8(\?|$)/i.test(srcUrl);
-    if (isHls) {
-      if (window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls({
-          startPosition: -1,
-          maxBufferLength: 30,
-          maxMaxBufferLength: 60,
-        });
-        state.hls = hls;
-        hls.loadSource(srcUrl);
-        hls.attachMedia(videoEl);
-        if (autoPlay) {
-          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-            videoEl.play().catch(() => {});
-          });
-        }
-        return;
-      }
-      if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-        videoEl.src = srcUrl;
-        videoEl.load();
-        if (autoPlay) videoEl.play().catch(() => {});
-        return;
-      }
-    }
-    videoEl.src = srcUrl;
-    videoEl.load();
-    if (autoPlay) videoEl.play().catch(() => {});
-  }
-
-  function stopModalVideo() {
-    destroyHls();
-    const v = document.getElementById("modal-video");
-    if (v) {
-      v.pause();
-      v.removeAttribute("src");
-      v.load();
-    }
-  }
-
-  function buildMediaStage(p) {
-    const stage = $("#modal-media-stage");
-    const hasVideo = p.videos && p.videos.length > 0;
-    const hasShots = p.shots && p.shots.length > 0;
-
-    if (hasVideo) {
-      const first = p.videos[0];
-      const clipTabs = p.videos.length > 1
-        ? `<div class="clip-tabs" id="clip-tabs">
-            ${p.videos.map((v, i) => `
-              <button type="button" class="clip-tab ${i === 0 ? "active" : ""}" data-clip-idx="${i}">
-                ▶ ${esc(v.label)}
-              </button>`).join("")}
-          </div>`
-        : "";
-
-      const shotsGallery = hasShots
-        ? `<div class="gallery-section">
-            <div class="gallery-label">项目图片（点击放大查看，共 ${p.shots.length} 张）</div>
-            <div class="thumb-strip">
-              ${p.shots.map((s, idx) => `
-                <button type="button" class="thumb-item" data-lb-idx="${idx}">
-                  <img src="${esc(s.src)}" alt="${esc(s.caption)}" loading="lazy">
-                  <div class="thumb-cap">${esc(s.caption)}</div>
-                </button>`).join("")}
-            </div>
-          </div>`
-        : "";
-
-      stage.innerHTML = `
-        <div class="video-shell">
-          <video id="modal-video" controls playsinline preload="metadata" poster="${esc(first.poster)}"></video>
-          <div class="video-caption-bar">
-            <span id="video-caption-text">▶ ${esc(first.label)}</span>
-            <span id="video-meta-text">项目视频 · ${fmtDur(first.out_dur)} · ${esc(first.wh)} · ${first.size_mb} MB</span>
-          </div>
-        </div>
-        ${clipTabs}
-        ${shotsGallery}`;
-
-      attachVideoSource($("#modal-video"), first.video, false);
-
-      if (p.videos.length > 1) {
-        $("#clip-tabs").addEventListener("click", (e) => {
-          const btn = e.target.closest(".clip-tab");
-          if (!btn) return;
-          const idx = Number(btn.dataset.clipIdx);
-          const clip = p.videos[idx];
-          const vid = $("#modal-video");
-          vid.pause();
-          vid.poster = clip.poster;
-          attachVideoSource(vid, clip.video, true);
-          $("#video-caption-text").textContent = `▶ ${clip.label}`;
-          $("#video-meta-text").textContent = `项目视频 · ${fmtDur(clip.out_dur)} · ${clip.wh} · ${clip.size_mb} MB`;
-          document.querySelectorAll(".clip-tab").forEach((b) => b.classList.toggle("active", b === btn));
-        });
-      }
-
-      if (hasShots) {
-        stage.querySelectorAll("[data-lb-idx]").forEach((btn) => {
-          btn.addEventListener("click", () => openLightbox(p.shots, Number(btn.dataset.lbIdx)));
-        });
-      }
-      return;
-    }
-
-    if (hasShots) {
-      const first = p.shots[0];
-      stage.innerHTML = `
-        <div class="gallery-hero">
-          <div class="gallery-hero-img-wrap" id="gallery-hero-wrap" title="点击放大查看原图">
-            <img id="gallery-hero-img" src="${esc(first.src)}" alt="${esc(first.caption)}">
-          </div>
-          <div class="gallery-hero-cap">
-            <span id="gallery-hero-cap-text">${esc(first.caption)}</span>
-            <button type="button" class="btn btn-sm btn-outline" id="gallery-zoom-btn">🔍 全屏看大图</button>
-          </div>
-        </div>
-        ${p.shots.length > 1 ? `
-          <div class="thumb-strip" id="gallery-thumbs">
-            ${p.shots.map((s, idx) => `
-              <button type="button" class="thumb-item ${idx === 0 ? "active" : ""}" data-gal-idx="${idx}">
-                <img src="${esc(s.src)}" alt="${esc(s.caption)}" loading="lazy">
-                <div class="thumb-cap">${esc(s.caption)}</div>
-              </button>`).join("")}
-          </div>` : ""}`;
-
-      let activeIdx = 0;
-      const openCur = () => openLightbox(p.shots, activeIdx);
-      $("#gallery-hero-wrap").addEventListener("click", openCur);
-      $("#gallery-zoom-btn").addEventListener("click", openCur);
-
-      const thumbs = $("#gallery-thumbs");
-      if (thumbs) {
-        thumbs.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-gal-idx]");
-          if (!btn) return;
-          activeIdx = Number(btn.dataset.galIdx);
-          const shot = p.shots[activeIdx];
-          $("#gallery-hero-img").src = shot.src;
-          $("#gallery-hero-img").alt = shot.caption;
-          $("#gallery-hero-cap-text").textContent = shot.caption;
-          thumbs.querySelectorAll(".thumb-item").forEach((b) => b.classList.toggle("active", b === btn));
-        });
-      }
-      return;
-    }
-
-    // Text-only graceful presentation
-    stage.innerHTML = `
-      <div class="text-stage-banner">
-        <div>
-          <strong>📄 项目说明</strong>
-          <p>本页以文字介绍项目内容、个人分工与设计思路。</p>
-        </div>
-        ${p.external_url ? `<a class="btn btn-primary btn-sm" href="${esc(p.external_url)}" target="_blank" rel="noopener noreferrer">访问线上站点 →</a>` : ""}
-      </div>`;
-  }
-
-  function openProject(code, updateHash = true) {
-    const list = state.filtered.length ? state.filtered : state.data.projects;
-    const p = state.data.projects.find((x) => x.code === code);
-    if (!p) return;
-
-    stopModalVideo();
-    state.currentCode = code;
-
-    $("#modal-code").textContent = p.code;
-    $("#modal-category").textContent = p.category;
-    $("#modal-period").textContent = p.period;
-    $("#modal-title").textContent = p.name;
-    $("#modal-subtitle").textContent = p.subtitle || "";
-
-    const badges = [];
-    badges.push(`<span class="pill pill-accent">${esc(p.role_badge)}</span>`);
-    if (p.award) badges.push(`<span class="pill pill-gold">🏆 ${esc(p.award)}</span>`);
-    if (p.videos && p.videos.length) badges.push(`<span class="pill pill-green">🎬 项目视频</span>`);
-    $("#modal-badges").innerHTML = badges.join("");
-
-    buildMediaStage(p);
-
-    $("#modal-role-card").innerHTML = `
-      <h4>我的职责与协作方式</h4>
-      <p class="prose">${esc(p.role_detail)}</p>`;
-
-    $("#modal-summary").textContent = p.summary;
-    $("#modal-story").textContent = p.story || "";
-    $("#modal-story").classList.toggle("hidden", !p.story);
-
-    $("#modal-hard").textContent = p.hard || "";
-    $("#modal-hard-card").classList.toggle("hidden", !p.hard);
-
-    $("#modal-modules").innerHTML = (p.modules || []).map((m) => `<li>${esc(m)}</li>`).join("");
-    $("#modal-highlights").innerHTML = (p.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("");
-
-    const scaleItems = p.scale || [];
-    $("#modal-scale-card").classList.toggle("hidden", scaleItems.length === 0);
-    $("#modal-scale").innerHTML = scaleItems
-      .map((s) => `<div class="scale-row"><span class="scale-k">${esc(s[0])}</span><span class="scale-v">${esc(s[1])}</span></div>`)
-      .join("");
-
-    $("#modal-tech").innerHTML = (p.tech_stack || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
-
-    if (p.external_url) {
-      $("#modal-links-card").classList.remove("hidden");
-      $("#modal-links").innerHTML = `<a class="btn btn-primary btn-sm" href="${esc(p.external_url)}" target="_blank" rel="noopener noreferrer">${esc(p.external_label || p.external_url)} ↗</a>`;
-    } else {
-      $("#modal-links-card").classList.add("hidden");
-    }
-
-    const idx = list.findIndex((x) => x.code === code);
-    const navList = idx >= 0 ? list : state.data.projects;
-    const pos = navList.findIndex((x) => x.code === code);
-    $("#modal-pos").textContent = `${pos + 1} / ${navList.length}`;
-    $("#modal-prev").onclick = () => openProject(navList[(pos - 1 + navList.length) % navList.length].code);
-    $("#modal-next").onclick = () => openProject(navList[(pos + 1) % navList.length].code);
-
-    $("#modal-body").scrollTop = 0;
-    $("#project-modal").classList.remove("hidden");
-    document.body.classList.add("modal-open");
-
-    if (updateHash) {
-      history.replaceState(null, "", `#${code}`);
-    }
-  }
-
-  function closeModal() {
-    stopModalVideo();
-    $("#project-modal").classList.add("hidden");
-    document.body.classList.remove("modal-open");
-    state.currentCode = null;
-    if (location.hash && /^#P\d{2}$/i.test(location.hash)) {
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-  }
-
-  function openLightbox(shots, idx) {
-    state.lbShots = shots;
-    state.lbIdx = idx;
-    updateLightbox();
-    $("#lightbox").classList.remove("hidden");
-  }
-
-  function updateLightbox() {
-    const s = state.lbShots[state.lbIdx];
-    $("#lb-img").src = s.src;
-    $("#lb-img").alt = s.caption;
-    $("#lb-cap").textContent = `${state.lbIdx + 1} / ${state.lbShots.length} · ${s.caption}`;
-    const multi = state.lbShots.length > 1;
-    $("#lb-prev").classList.toggle("hidden", !multi);
-    $("#lb-next").classList.toggle("hidden", !multi);
-  }
-
-  function closeLightbox() {
-    $("#lightbox").classList.add("hidden");
-  }
-
-  function bindGlobalEvents() {
-    document.addEventListener("click", (e) => {
-      const openProjBtn = e.target.closest("[data-open-project]");
-      if (openProjBtn) {
-        const code = openProjBtn.dataset.openProject;
-        closeSample();
-        openProject(code);
-        return;
-      }
-      const sampleCard = e.target.closest(".sample-card");
-      if (sampleCard) {
-        openSample(sampleCard.dataset.sampleId);
-        return;
-      }
-      const card = e.target.closest(".p-card");
-      if (card) {
-        openProject(card.dataset.code);
-        return;
-      }
-      if (e.target.closest("[data-close-sample]")) {
-        closeSample();
-        return;
-      }
-      if (e.target.closest("[data-close-modal]")) {
-        closeModal();
-        return;
-      }
-      if (e.target.closest("[data-close-lightbox]")) {
-        closeLightbox();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && document.activeElement?.classList.contains("sample-card")) {
-        openSample(document.activeElement.dataset.sampleId);
-        return;
-      }
-      if (e.key === "Enter" && document.activeElement?.classList.contains("p-card")) {
-        openProject(document.activeElement.dataset.code);
-        return;
-      }
-      if (!$("#lightbox").classList.contains("hidden")) {
-        if (e.key === "Escape") closeLightbox();
-        else if (e.key === "ArrowLeft" && state.lbShots.length > 1) {
-          state.lbIdx = (state.lbIdx - 1 + state.lbShots.length) % state.lbShots.length;
-          updateLightbox();
-        } else if (e.key === "ArrowRight" && state.lbShots.length > 1) {
-          state.lbIdx = (state.lbIdx + 1) % state.lbShots.length;
-          updateLightbox();
-        }
-        return;
-      }
-      if (!$("#sample-modal").classList.contains("hidden") && e.key === "Escape") {
-        closeSample();
-        return;
-      }
-      if (!$("#project-modal").classList.contains("hidden") && e.key === "Escape") {
-        closeModal();
-      }
-    });
-
-    $("#lb-prev").addEventListener("click", () => {
-      state.lbIdx = (state.lbIdx - 1 + state.lbShots.length) % state.lbShots.length;
-      updateLightbox();
-    });
-    $("#lb-next").addEventListener("click", () => {
-      state.lbIdx = (state.lbIdx + 1) % state.lbShots.length;
-      updateLightbox();
-    });
-
-    $("#copy-link-btn").addEventListener("click", () => {
-      if (!state.currentCode) return;
-      const url = `${location.origin}${location.pathname}#${state.currentCode}`;
-      copyText(url, `已复制项目直达链接（#${state.currentCode}）`);
-    });
-
-    $("#copy-sample-link-btn").addEventListener("click", () => {
-      if (!state.currentSampleId) return;
-      const url = `${location.origin}${location.pathname}#${state.currentSampleId}`;
-      copyText(url, `已复制样张直达链接（#${state.currentSampleId}）`);
-    });
-  }
-
-  async function boot() {
-    initTheme();
-    bindGlobalEvents();
-    const res = await fetch("data/portfolio.json?v=20261228r2", { cache: "no-cache" });
-    const data = await res.json();
-    state.data = data;
-    state.filtered = data.projects;
-
-    renderHero(data);
-    renderFeatured(data);
-    renderGamerWall(data);
-    renderSamples(data);
-    renderFilters(data);
-    applyFilters();
-    renderSkills(data);
-
-    const pm = location.hash.match(/^#(P\d{2})$/i);
-    if (pm) {
-      openProject(pm[1].toUpperCase(), false);
-      return;
-    }
-    const sm = location.hash.match(/^#(sample-[a-z0-9-]+)$/i);
-    if (sm) {
-      openSample(sm[1].toLowerCase(), false);
-    }
-  }
-
-  boot().catch((err) => {
-    console.error("Failed to load portfolio:", err);
-    $("#projects-grid").innerHTML = `<div class="empty-state">作品集数据加载失败，请通过 HTTP 服务或 GitHub Pages 打开本页面。</div>`;
-  });
+ }
+}
+function closePanel(reset=true){
+ if(zoom.open)zoom.close();
+ stopPlayer();panel.close();$('#detail').replaceChildren();
+ if(reset)history.replaceState(null,'',location.pathname+location.search+returnHash);
+ if(originFocus?.isConnected)originFocus.focus({preventScroll:true});
+}
+$('#close').onclick=()=>closePanel();
+panel.oncancel=e=>{e.preventDefault();closePanel()};
+panel.onclick=e=>{if(e.target===panel)closePanel()};
+$('#share').onclick=async()=>{
+ try{await navigator.clipboard.writeText(location.href);$('#share').textContent='已复制'}catch{window.prompt('作品链接',location.href)}
+};
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{
+ if(!panel.open||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.tagName==='VIDEO'||!active.shots?.length)return;
+ const step=e.key==='ArrowRight'?1:-1;
+ if(zoom.open)big(step);
+ else if($('#enlarge'))photo((slide+step+active.shots.length)%active.shots.length);
+});
+fetch('data/portfolio.json?v=1228-portfolio3').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+ db=d;fill();route();
+ if(!panel.open&&location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(()=>{$('#error').hidden=false;$('#featured').prepend($('#error'))});
 })();
