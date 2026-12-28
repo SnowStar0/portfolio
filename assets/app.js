@@ -65,9 +65,9 @@ function render(){
  $('#empty').firstChild.textContent='没有找到相关作品。';$('#empty').hidden=!!items.length;
 }
 function stopPlayer(){
- if(player){player.destroy();player=null}
+ if(player){const old=player;player=null;old.destroy()}
  const el=$('#movie');
- if(el){el.pause();el.removeAttribute('src');el.load()}
+ if(el){el.onerror=null;el.pause();el.removeAttribute('src');el.load()}
 }
 function hls(){
  if(window.Hls)return Promise.resolve(window.Hls);
@@ -104,6 +104,7 @@ async function showVideo(index,playNow=false){
   start.hidden=false;start.disabled=false;start.setAttribute('aria-label','重新加载视频');
   box.querySelector('.caption').textContent='视频暂时无法加载，请点播放重试，或切换到上方图集。';
  };
+ let requested=playNow;
  video.onerror=fail;
  video.onplaying=()=>{start.hidden=true};
  video.onended=()=>{start.hidden=false;start.setAttribute('aria-label','重新播放')};
@@ -113,23 +114,48 @@ async function showVideo(index,playNow=false){
   start.hidden=true;
   video.play().catch(()=>{if(video.isConnected)start.hidden=false});
  };
- start.onclick=()=>{if(box.dataset.failed)showVideo(index,true);else play()};
+ const native=()=>{
+  video.onerror=fail;
+  video.src=clip.video;
+  if(requested)play();
+ };
+ start.onclick=()=>{
+  if(box.dataset.failed)showVideo(index,true);
+  else if(start.getAttribute('aria-busy')==='true'){requested=true;box.querySelector('.caption').textContent='正在加载视频…'}
+  else{requested=true;play()}
+ };
+ if(!clip.video.endsWith('.m3u8')){native();return}
+ const supportsNative=video.canPlayType('application/vnd.apple.mpegurl');
+ if(!window.MediaSource&&supportsNative){native();return}
+ // Prefer MediaSource over tentative native HLS support on Chromium.
+ start.setAttribute('aria-busy','true');
+ const Hls=await hls().catch(()=>null);
+ if(!video.isConnected)return;
+ start.removeAttribute('aria-busy');
+ box.querySelector('.caption').textContent=clip.label;
+ if(!Hls?.isSupported()){
+  if(supportsNative)native();else fail();
+  return;
+ }
+ const fallback=()=>{
+  if(!video.isConnected||box.dataset.failed)return;
+  const resume=requested||!video.paused;
+  const old=player;player=null;
+  video.onerror=null;old?.destroy();
+  if(supportsNative){requested=resume;native()}else fail();
+ };
  try{
-  if(!clip.video.endsWith('.m3u8')||video.canPlayType('application/vnd.apple.mpegurl')){
-   video.src=clip.video;
-  }else{
-   start.disabled=true;
-   const Hls=await hls();
-   if(!video.isConnected)return;
-   if(!Hls.isSupported()){fail();return}
-   player=new Hls({maxBufferLength:18,maxMaxBufferLength:40});
-   player.on(Hls.Events.ERROR,(_,event)=>{if(event.fatal)fail()});
-   player.loadSource(clip.video);player.attachMedia(video);
-   start.disabled=false;
-  }
-  if(playNow)play();
- }catch{fail()}
+  player=new Hls({maxBufferLength:18,maxMaxBufferLength:40});
+  const instance=player;
+  instance.on(Hls.Events.ERROR,(_,event)=>{
+   if(instance===player&&event.fatal)fallback();
+  });
+  video.onerror=()=>{if(instance===player)fallback()};
+  instance.loadSource(clip.video);instance.attachMedia(video);
+  if(requested)play();
+ }catch{fallback()}
 }
+
 function activatePhoto(i){
  document.querySelectorAll('[data-pic]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pic)===i)));
 }
@@ -225,7 +251,7 @@ document.addEventListener('keydown',e=>{
  if(zoom.open)big(step);
  else if($('#enlarge')&&!$('#photo-view').hidden)photo((slide+step+active.shots.length)%active.shots.length);
 });
-fetch('data/portfolio.json?v=1228-blue4').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('data/portfolio.json?v=1228-blue5').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  db=d;fill();route();
  if(!panel.open&&location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(()=>{$('#error').hidden=false;$('#featured').prepend($('#error'))});
