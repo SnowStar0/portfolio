@@ -76,8 +76,8 @@
     if (hasVideo) {
       const cover = p.videos[0].poster || (hasShots ? p.shots[0].src : "");
       const badgeText = p.videos.length > 1
-        ? `🎬 ${p.videos.length} 段完整视频 · ${fmtDur(p.videos[0].out_dur)}`
-        : `🎬 完整实机 · ${fmtDur(p.videos[0].out_dur)}`;
+        ? `🎬 ${p.videos.length} 段视频 · ${fmtDur(p.videos[0].out_dur)}`
+        : `🎬 项目视频 · ${fmtDur(p.videos[0].out_dur)}`;
       thumbHtml = `
         <div class="p-thumb">
           <img src="${esc(cover)}" alt="${esc(p.name)}" loading="lazy">
@@ -93,7 +93,7 @@
       thumbHtml = `
         <div class="p-thumb">
           <img src="${esc(p.shots[0].src)}" alt="${esc(p.name)}" loading="lazy">
-          <span class="p-media-badge">🖼️ 高清图集 · ${p.shots.length} 张</span>
+          <span class="p-media-badge">🖼️ 项目图文 · ${p.shots.length} 张</span>
           ${p.award ? `<span class="p-award-ribbon">🏆 获奖作品</span>` : ""}
         </div>`;
     } else {
@@ -103,7 +103,7 @@
           <div class="p-blueprint">
             <div class="bp-top">
               <span class="bp-code">${esc(p.code)} · ${esc(p.category.split("、")[0])}</span>
-              <span class="bp-kind">📄 方案与架构</span>
+              <span class="bp-kind">📄 项目说明</span>
             </div>
             <div class="bp-mid">${esc(p.subtitle || p.name)}</div>
             <div class="bp-metrics">${metrics}</div>
@@ -125,7 +125,7 @@
             <span class="p-period">${esc(p.period)}</span>
           </div>
           <h3 class="p-title">${esc(p.name)}</h3>
-          <p class="p-summary">${esc(p.summary)}</p>
+          <p class="p-summary">${esc(p.card_summary || p.summary)}</p>
           <div class="p-tags">${tags}</div>
         </div>
       </article>`;
@@ -138,8 +138,8 @@
     const nClips = data.projects.reduce((acc, p) => acc + (p.videos ? p.videos.length : 0), 0);
 
     const stats = [
-      { val: `${data.projects.length}`, lbl: "完整归档项目" },
-      { val: `${nVid}`, lbl: `含实机视频 (${nClips}段)` },
+      { val: `${data.projects.length}`, lbl: "收录作品" },
+      { val: `${nVid}`, lbl: `含视频 (${nClips}段)` },
       { val: "100+", lbl: "多平台游戏阅历" },
       { val: "CCVR", lbl: "全国总决赛三等奖" },
     ];
@@ -216,7 +216,7 @@
             ${(s.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
           </div>
           <div class="sample-foot">
-            <span class="sample-meta-hint">支持在线直览与复制直达链接</span>
+            <span class="sample-meta-hint">可复制作品直达链接</span>
             <span class="sample-cta">点击在线阅读 →</span>
           </div>
         </article>`)
@@ -240,7 +240,7 @@
     if (s.highlights && s.highlights.length) {
       parts.push(`
         <div class="info-card sample-highlights-card">
-          <h4>样张说明与阅读重点</h4>
+          <h4>阅读说明</h4>
           <ul class="clean-list clean-list-accent">
             ${s.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
           </ul>
@@ -288,12 +288,12 @@
       const btns = s.related_projects
         .map((code) => byCode[code])
         .filter(Boolean)
-        .map((p) => `<button type="button" class="btn btn-sm btn-outline" data-open-project="${esc(p.code)}">🎬 查看 ${esc(p.code)} ${esc(p.name.split("（")[0])} 实机 →</button>`)
+        .map((p) => `<button type="button" class="btn btn-sm btn-outline" data-open-project="${esc(p.code)}">🎬 查看 ${esc(p.code)} ${esc(p.name.split("（")[0])} →</button>`)
         .join("");
       if (btns) {
         parts.push(`
           <div class="sample-related">
-            <div class="sample-related-title">关联实机项目直达</div>
+            <div class="sample-related-title">相关项目</div>
             <div class="sample-related-btns">${btns}</div>
           </div>`);
       }
@@ -336,8 +336,8 @@
     const nText = data.projects.filter((p) => p.media_type === "text").length;
     const mediaOpts = [
       { id: "all", label: `全部素材 (${data.projects.length})` },
-      { id: "video", label: `🎬 实机视频 (${nVid})` },
-      { id: "shots", label: `🖼️ 截图展示 (${nShots})` },
+      { id: "video", label: `🎬 项目视频 (${nVid})` },
+      { id: "shots", label: `🖼️ 图文展示 (${nShots})` },
       { id: "text", label: `📄 方案与文字 (${nText})` },
     ];
     $("#media-filters").innerHTML = mediaOpts
@@ -392,7 +392,7 @@
       if (state.media !== "all" && p.media_type !== state.media) return false;
       if (q) {
         const hay = [
-          p.code, p.name, p.subtitle, p.category, p.summary, p.role_badge,
+          p.code, p.name, p.subtitle, p.category, p.summary, p.card_summary || "", p.role_badge, p.role_detail,
           ...(p.tech_stack || []), ...(p.modules || []), ...(p.highlights || []),
         ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
@@ -419,16 +419,16 @@
       if (foldedCount > 0 && !state.expandedAll) {
         $("#project-count-badge").textContent = `精选 ${coreList.length} / 共 ${state.filtered.length}`;
         $("#projects-grid").innerHTML = coreList.map(renderCard).join("");
-        $("#fold-hint").textContent = `当前优先展示 ${coreList.length} 项游戏 / 策划 / 测试 / AI 核心作品，已自动折叠 ${foldedCount} 项大学专业实训与建模作业`;
-        $("#toggle-fold-btn").textContent = `📦 展开全部大学专业实训沉淀（+${foldedCount} 项，查看全部 ${state.filtered.length} 项）`;
+        $("#fold-hint").textContent = `当前优先展示 ${coreList.length} 项代表作品，已自动折叠 ${foldedCount} 项课程及其他作品`;
+        $("#toggle-fold-btn").textContent = `📦 展开其他作品（+${foldedCount} 项，查看全部 ${state.filtered.length} 项）`;
         foldBar.classList.remove("hidden");
         return;
       }
       if (foldedCount > 0 && state.expandedAll) {
         $("#project-count-badge").textContent = `${state.filtered.length}`;
         $("#projects-grid").innerHTML = state.filtered.map(renderCard).join("");
-        $("#fold-hint").textContent = `已展开全部 ${state.filtered.length} 项作品（含 ${foldedCount} 项大学专业实训与建模沉淀）`;
-        $("#toggle-fold-btn").textContent = `🔼 收起专业实训作业（仅看 ${coreList.length} 项核心精选）`;
+        $("#fold-hint").textContent = `已展开全部 ${state.filtered.length} 项作品（含 ${foldedCount} 项课程及其他作品）`;
+        $("#toggle-fold-btn").textContent = `🔼 收起其他作品（仅看 ${coreList.length} 项代表作品）`;
         foldBar.classList.remove("hidden");
         return;
       }
@@ -537,7 +537,7 @@
 
       const shotsGallery = hasShots
         ? `<div class="gallery-section">
-            <div class="gallery-label">实机截图（点击放大查看，共 ${p.shots.length} 张）</div>
+            <div class="gallery-label">项目图片（点击放大查看，共 ${p.shots.length} 张）</div>
             <div class="thumb-strip">
               ${p.shots.map((s, idx) => `
                 <button type="button" class="thumb-item" data-lb-idx="${idx}">
@@ -553,7 +553,7 @@
           <video id="modal-video" controls playsinline preload="metadata" poster="${esc(first.poster)}"></video>
           <div class="video-caption-bar">
             <span id="video-caption-text">▶ ${esc(first.label)}</span>
-            <span id="video-meta-text">完整实机 · ${fmtDur(first.out_dur)} · ${esc(first.wh)} · ${first.size_mb} MB</span>
+            <span id="video-meta-text">项目视频 · ${fmtDur(first.out_dur)} · ${esc(first.wh)} · ${first.size_mb} MB</span>
           </div>
         </div>
         ${clipTabs}
@@ -572,7 +572,7 @@
           vid.poster = clip.poster;
           attachVideoSource(vid, clip.video, true);
           $("#video-caption-text").textContent = `▶ ${clip.label}`;
-          $("#video-meta-text").textContent = `完整实机 · ${fmtDur(clip.out_dur)} · ${clip.wh} · ${clip.size_mb} MB`;
+          $("#video-meta-text").textContent = `项目视频 · ${fmtDur(clip.out_dur)} · ${clip.wh} · ${clip.size_mb} MB`;
           document.querySelectorAll(".clip-tab").forEach((b) => b.classList.toggle("active", b === btn));
         });
       }
@@ -631,8 +631,8 @@
     stage.innerHTML = `
       <div class="text-stage-banner">
         <div>
-          <strong>📄 方案文档 / 工程架构项目</strong>
-          <p>本项目以完整策划案、自动化脚本或工程运维体系为主，下方已整理完整模块拆解、实现思路与量化交付物。</p>
+          <strong>📄 项目说明</strong>
+          <p>本页以文字介绍项目内容、个人分工与设计思路。</p>
         </div>
         ${p.external_url ? `<a class="btn btn-primary btn-sm" href="${esc(p.external_url)}" target="_blank" rel="noopener noreferrer">访问线上站点 →</a>` : ""}
       </div>`;
@@ -655,7 +655,7 @@
     const badges = [];
     badges.push(`<span class="pill pill-accent">${esc(p.role_badge)}</span>`);
     if (p.award) badges.push(`<span class="pill pill-gold">🏆 ${esc(p.award)}</span>`);
-    if (p.videos && p.videos.length) badges.push(`<span class="pill pill-green">🎬 在线实机视频</span>`);
+    if (p.videos && p.videos.length) badges.push(`<span class="pill pill-green">🎬 项目视频</span>`);
     $("#modal-badges").innerHTML = badges.join("");
 
     buildMediaStage(p);
@@ -822,7 +822,7 @@
   async function boot() {
     initTheme();
     bindGlobalEvents();
-    const res = await fetch("data/portfolio.json?v=20261225", { cache: "no-cache" });
+    const res = await fetch("data/portfolio.json?v=20261228r2", { cache: "no-cache" });
     const data = await res.json();
     state.data = data;
     state.filtered = data.projects;
