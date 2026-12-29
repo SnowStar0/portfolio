@@ -251,7 +251,7 @@ document.addEventListener('keydown',e=>{
  if(zoom.open)big(step);
  else if($('#enlarge')&&!$('#photo-view').hidden)photo((slide+step+active.shots.length)%active.shots.length);
 });
-fetch('data/portfolio.json?v=1228-blue5').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('data/portfolio.json?v=1229-evidence').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  db=d;fill();route();
  if(!panel.open&&location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }).catch(()=>{$('#error').hidden=false;$('#featured').prepend($('#error'))});
